@@ -1,10 +1,21 @@
 {
   "name": "radplot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Math equation plotter. Plots multiple equations using either polar or Cartesian coordinates.",
   "type": "module",
   "main": "main.js",
+  "author": "Glenn Connell",
+  "keywords": [
+    "math",
+    "equation",
+    "plotter",
+    "polar",
+    "cartesian"
+  ],
   "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "docs": "jsdoc -c jsdoc.json -r -d docs assets"
@@ -13,8 +24,6 @@
     "type": "git",
     "url": "git+https://github.com/g2nconnell/radplot.git"
   },
-  "keywords": ["math", "equation", "plotter", "polar", "cartesian"],
-  "author": "Glenn Connell",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/g2nconnell/radplot/issues"
@@ -22,8 +31,9 @@
   "homepage": "https://github.com/g2nconnell/radplot#readme",
   "devDependencies": {
     "@vitest/coverage-v8": "^5.0.1",
-    "jsdom": "^30.1.1",
     "jsdoc": "^4.0.5",
+    "jsdom": "^30.1.1",
+    "vite": "^8.3.8",
     "vitest": "^5.0.1"
   }
 }
