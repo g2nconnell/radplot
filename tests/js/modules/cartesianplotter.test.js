@@ -73,6 +73,52 @@ describe("cartesianplotter", () => {
         expect(plotData.plotName).toBe("y = x^2");
     });
 
+    it("evaluates requested table inputs independently and leaves plot samples unchanged", () => {
+        const plotData = getCartesianPlotData({
+            calculate: ({ x }) => x * x,
+            xaxisRange: [-1, 1],
+            sampleCount: 3,
+            optionalDesiredXValues: [0.5, -0.5]
+        });
+
+        expect(plotData.xValues).toEqual([-1, 0, 1]);
+        expect(plotData.yValues).toEqual([1, 0, 1]);
+        expect(plotData.tableRows).toEqual([
+            { xValue: -0.5, yValue: 0.25 },
+            { xValue: 0.5, yValue: 0.25 }
+        ]);
+    });
+
+    it("evaluates requested angular table inputs in radians", () => {
+        const plotData = getCartesianPlotData({
+            calculate: ({ x, theta }) => {
+                expect(x).toBe(theta);
+                return theta;
+            },
+            xaxisRange: [0, 180],
+            sampleCount: 2,
+            xValsAreAngles: true,
+            optionalDesiredXValues: [45]
+        });
+
+        expect(plotData.tableRows[0].xValue).toBe(45);
+        expect(plotData.tableRows[0].yValue).toBeCloseTo(Math.PI / 4);
+    });
+
+    it("keeps undefined values in requested table rows", () => {
+        const plotData = getCartesianPlotData({
+            calculate: ({ x }) => x < 0 ? NaN : x,
+            xaxisRange: [-1, 1],
+            sampleCount: 3,
+            optionalDesiredXValues: [-0.5, 0.5]
+        });
+
+        expect(plotData.tableRows).toEqual([
+            { xValue: -0.5, yValue: null },
+            { xValue: 0.5, yValue: 0.5 }
+        ]);
+    });
+
     it("represents non-finite function values as gaps", () => {
         const plotData = getCartesianPlotData({
             calculate: ({ x }) => x === 0 ? Infinity : x,
@@ -99,6 +145,9 @@ describe("cartesianplotter", () => {
         expect(plotData.yValues[0]).toBe(0);
         expect(plotData.yValues[1]).toBeNull();
         expect(plotData.yValues[2]).toBeCloseTo(0);
+        expect(plotData.tableRows[0].yValue).toBeCloseTo(0);
+        expect(plotData.tableRows[1].yValue).toBeCloseTo(1);
+        expect(plotData.tableRows[2].yValue).toBeCloseTo(0);
     });
 
     it.each([

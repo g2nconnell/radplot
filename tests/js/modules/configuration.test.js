@@ -22,6 +22,7 @@ describe("Configuration", () => {
                 thetaDisplayMode: "radians",
                 xaxisRange: "-2,2",
                 traceMode: "full",
+                desiredXValues: "-0.5, 0.5",
                 functionText: "2 * theta"
             }));
 
@@ -35,6 +36,7 @@ describe("Configuration", () => {
             expect(config.displayMode).toBe("radians");
             expect(config.xaxisRange).toEqual([-2, 2]);
             expect(config.traceMode).toBe("full");
+            expect(config.optionalDesiredXValues).toEqual([-0.5, 0.5]);
             expect(config.includeExpressionInTitle).toBe(true);
             expect(config.ast).toEqual({
                 type: "BinaryExpression",
@@ -97,12 +99,12 @@ describe("Configuration", () => {
     });
 
     describe("getThetasToUse", () => {
-        it("converts a comma-separated list to integers", () => {
+        it("converts a comma-separated list to numbers", () => {
             const config = new Configuration(formData({ functionText: "1" }));
 
             expect(config.getThetasToUse(formData({
-                thetasToUse: "0, 45,180"
-            }))).toEqual([0, 45, 180]);
+                thetasToUse: "0, 45.5,180"
+            }))).toEqual([0, 45.5, 180]);
         });
 
         it("returns null when no theta list is provided", () => {
@@ -110,6 +112,13 @@ describe("Configuration", () => {
 
             expect(config.getThetasToUse(formData())).toBeNull();
         });
+    });
+
+    it("rejects malformed or non-finite table inputs", () => {
+        expect(() => new Configuration(formData({
+            functionText: "x",
+            desiredXValues: "0, nope"
+        }))).toThrow("Desired table values must be a comma-separated list of finite numbers.");
     });
 
     describe("xaxisRange", () => {

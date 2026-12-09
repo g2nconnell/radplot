@@ -85,6 +85,9 @@ export function getCartesianPlotData(config = {}) {
 
     const xValues = [];
     const yValues = [];
+    const tableInputs = config.optionalDesiredXValues?.length
+        ? [...config.optionalDesiredXValues].sort((a, b) => a - b)
+        : null;
     const plotName = config.plotName?.trim()
         ? config.plotName
         : `y = ${config.currentExpression ?? ""}`;
@@ -110,6 +113,18 @@ export function getCartesianPlotData(config = {}) {
         yValues.push(y);
     }
 
+    const tableXValues = tableInputs ?? xValues;
+    const tableRows = tableXValues.map(x => {
+        const input = config.xValsAreAngles
+            ? x * Math.PI / 180
+            : x;
+        const y = config.calculate({ x: input, ...(config.xValsAreAngles ? { theta: input } : {}) });
+        return {
+            xValue: x,
+            yValue: Number.isFinite(y) ? y : null
+        };
+    });
+
     return {
         chartType: config.chartType,
         xValsAreAngles: config.xValsAreAngles,
@@ -122,7 +137,7 @@ export function getCartesianPlotData(config = {}) {
         traceMode: config.traceMode ?? "lines",
         displayMode: config.displayMode ?? "default",
         xaxisTickCount: config.xaxisTickCount ?? 12,
-        optionalDesiredXValues: config.optionalDesiredXValues ?? null
+        tableRows
     };
 }
 

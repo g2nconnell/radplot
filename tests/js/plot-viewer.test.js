@@ -21,14 +21,14 @@ describe("plot viewer", () => {
         `;
     });
 
-    it("renders a polar chart and filters its results table", () => {
+    it("renders a polar chart and its requested table rows", () => {
         renderPlotResult({
             chartType: "polar",
             plotData: {
-                rValues: ["1.0", "2.0", "3.0"],
-                degreeValues: [0, 90, 180],
-                thetaValues: [0, Math.PI / 2, Math.PI],
-                optionalDesiredXValues: [180, 0],
+                tableRows: [
+                    { rValue: 3, thetaDegrees: 180, thetaRadians: Math.PI },
+                    { rValue: 1, thetaDegrees: 0, thetaRadians: 0 }
+                ],
                 displayMode: "radians",
                 plotName: "Polar Plot",
                 traceMode: "lines",
@@ -46,19 +46,20 @@ describe("plot viewer", () => {
         expect(document.querySelector("#polarPlot").hidden).toBe(false);
         expect(document.querySelector("#cartesianPlot").hidden).toBe(true);
         expect(document.querySelectorAll("#rValueTable tbody tr")).toHaveLength(2);
-        expect(document.querySelector("#rValueTable tbody tr:first-child").textContent).toBe("3.1421803.0");
+        expect(document.querySelector("#rValueTable tbody tr:first-child").textContent).toBe("0.00000.0001.000");
     });
 
-    it("renders a Cartesian chart and filters its results table", () => {
+    it("renders a Cartesian chart and its requested table rows", () => {
         renderPlotResult({
             chartType: "cartesian",
             plotData: {
-                xValues: [0, 90, 180],
-                yValues: [1, 2, 3],
+                tableRows: [
+                    { xValue: 90, yValue: 2 },
+                    { xValue: 0, yValue: 1 }
+                ],
                 xValsAreAngles: true,
                 displayMode: "radians",
                 plotName: "Cartesian Plot",
-                optionalDesiredXValues: [90, 0],
                 xaxisRange: [0, 180]
             }
         });
@@ -71,8 +72,22 @@ describe("plot viewer", () => {
         expect(document.querySelector("#polarPlot").hidden).toBe(true);
         expect(document.querySelector("#cartesianPlot").hidden).toBe(false);
         expect(document.querySelectorAll("#xyValueTable tbody tr")).toHaveLength(2);
-        expect(document.querySelector("#xyValueTable tbody tr:first-child").textContent).toBe("1.57082.000");
-        expect(document.querySelector("#xyValueTable tbody tr:last-child").textContent).toBe("0.00001.000");
+        expect(document.querySelector("#xyValueTable thead").textContent).toBe("theta (radians)f(x)");
+        expect(document.querySelector("#xyValueTable tbody tr:first-child").textContent).toBe("0.00001.000");
+        expect(document.querySelector("#xyValueTable tbody tr:last-child").textContent).toBe("1.57082.000");
+    });
+
+    it("does not mutate the plot data when rendering the table", () => {
+        const plotData = {
+            xValues: [0, 1],
+            yValues: [0, 1],
+            optionalDesiredXValues: [1]
+        };
+
+        renderPlotResult({ chartType: "cartesian", plotData });
+
+        expect(plotData.xValues).toEqual([0, 1]);
+        expect(plotData.yValues).toEqual([0, 1]);
     });
 
     it("labels rows for each expression in a multi-trace result", () => {
@@ -101,21 +116,22 @@ describe("plot viewer", () => {
         expect(document.querySelector("#xyValueTable tbody tr:nth-child(3) td").textContent).toBe("y = 2x");
     });
 
-    it("shows all table rows and alerts when requested values do not match", () => {
+    it("marks undefined requested values inline without an alert", () => {
         renderPlotResult({
             chartType: "cartesian",
             plotData: {
-                xValues: [1, 2],
-                yValues: [3, 4],
-                optionalDesiredXValues: [8],
+                tableRows: [
+                    { xValue: 1, yValue: 3 },
+                    { xValue: 8, yValue: null }
+                ],
                 plotName: "Cartesian Plot"
             }
         });
 
-        expect(window.alert).toHaveBeenCalledWith(
-            "None of the desired x-values were found in the calculated x-values. Showing all values."
-        );
+        expect(window.alert).not.toHaveBeenCalled();
         expect(document.querySelectorAll("#xyValueTable tbody tr")).toHaveLength(2);
+        expect(document.querySelector("#xyValueTable tbody tr:last-child").textContent).toBe("8.0000undefined");
+        expect(document.querySelector(".table-status").textContent).toContain("marked");
     });
 
     it("labels polar traces and alerts when none of their requested angles match", () => {
@@ -143,10 +159,8 @@ describe("plot viewer", () => {
 
         expect(document.querySelector("#rValueTable thead").textContent).toContain("Expression");
         expect(document.querySelectorAll("#rValueTable tbody tr")).toHaveLength(3);
-        expect(document.querySelector("#rValueTable tbody tr:last-child").textContent).toBe("r = 23.1421803");
-        expect(window.alert).toHaveBeenCalledWith(
-            "None of the desired x-values were found in the calculated x-values. Showing all values."
-        );
+        expect(document.querySelector("#rValueTable tbody tr:last-child").textContent).toBe("r = 23.1416180.0003.000");
+        expect(window.alert).not.toHaveBeenCalled();
     });
 
     it("renders undefined Cartesian values without angle conversion", () => {
@@ -160,7 +174,7 @@ describe("plot viewer", () => {
             }
         });
 
-        expect(document.querySelector("#xyValueTable tbody tr").textContent).toBe("2undefined");
+        expect(document.querySelector("#xyValueTable tbody tr").textContent).toBe("2.0000undefined");
     });
 
     it("renders plots without a results table when its container is absent", () => {
