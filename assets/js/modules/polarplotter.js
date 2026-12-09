@@ -163,7 +163,8 @@ export function renderPolarPlot(plotData = {}) {
 export function getPolarPlotData(config) {
     const rValues = [];
     const minusRValues = [];
-    const radianValuesToTest = (config.thetasToUse || PlotterConstants.DefaultDegreeValuesToTest).map(deg => deg * (Math.PI / 180)); // Convert degrees to radians
+    const degreeValuesToTest = config.thetasToUse || PlotterConstants.DefaultDegreeValuesToTest;
+    const radianValuesToTest = degreeValuesToTest.map(deg => deg * (Math.PI / 180)); // Convert degrees to radians
     const degreeValues = [];
     const thetaValues = [];
     const fn = config.getRvalueFn();
@@ -181,6 +182,19 @@ export function getPolarPlotData(config) {
         }
     }
 
+    const tableDegrees = config.optionalDesiredXValues?.length
+        ? [...config.optionalDesiredXValues].sort((a, b) => a - b)
+        : degreeValuesToTest;
+    const tableRows = tableDegrees.map(degrees => {
+        const radians = degrees * (Math.PI / 180);
+        const value = config.calculate({ theta: radians, x: radians });
+        return {
+            thetaRadians: radians,
+            thetaDegrees: degrees,
+            rValue: Number.isFinite(value) ? value : null
+        };
+    });
+
     return {
         chartType: config.chartType,
         xValsAreAngles: config.xValsAreAngles,
@@ -193,6 +207,6 @@ export function getPolarPlotData(config) {
         xaxisTickCount: config.xaxisTickCount,
         displayMode: config.displayMode,
         xaxisRange: config.xaxisRange,
-        optionalDesiredXValues: config.optionalDesiredXValues
+        tableRows
     };
 }

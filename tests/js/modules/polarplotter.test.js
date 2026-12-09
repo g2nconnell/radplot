@@ -199,6 +199,8 @@ describe("polarplotter", () => {
             const config = {
                 thetasToUse: [0, 90],
                 getRvalueFn: () => () => ["1.0", "-1.0"],
+                calculate: () => 1,
+                ignoreRvalueBeyond: 0,
                 layoutTitle: "Plot r vs theta",
                 currentExpression: "theta",
                 plotName: "Radius",
@@ -208,6 +210,8 @@ describe("polarplotter", () => {
             };
 
             expect(getPolarPlotData(config)).toEqual({
+                chartType: undefined,
+                xValsAreAngles: undefined,
                 rValues: ["1.0", "1.0"],
                 minusRValues: ["-1.0", "-1.0"],
                 degreeValues: [0, 90],
@@ -216,14 +220,85 @@ describe("polarplotter", () => {
                 plotName: "Radius",
                 xaxisTickCount: 4,
                 displayMode: "radians",
-                xaxisRange: [0, 2]
+                xaxisRange: [0, 2],
+                tableRows: [
+                    { thetaRadians: 0, thetaDegrees: 0, rValue: 1 },
+                    { thetaRadians: Math.PI / 2, thetaDegrees: 90, rValue: 1 }
+                ]
             });
+        });
+
+        it("evaluates requested table angles independently from plot sample angles", () => {
+            const config = {
+                chartType: "polar",
+                thetasToUse: [0, 90],
+                optionalDesiredXValues: [45],
+                getRvalueFn: () => theta => [String(theta)],
+                calculate: ({ theta }) => theta,
+                ignoreRvalueBeyond: 0,
+                layoutTitle: "Polar Plot",
+                currentExpression: "theta",
+                plotName: "Radius",
+                xaxisTickCount: 4,
+                displayMode: "radians",
+                xaxisRange: [0, 2]
+            };
+
+            const plotData = getPolarPlotData(config);
+
+            expect(plotData.degreeValues).toEqual([0, 90]);
+            expect(plotData.tableRows).toHaveLength(1);
+            expect(plotData.tableRows[0].thetaDegrees).toBe(45);
+            expect(plotData.tableRows[0].thetaRadians).toBeCloseTo(Math.PI / 4);
+            expect(plotData.tableRows[0].rValue).toBeCloseTo(Math.PI / 4);
+        });
+
+        it("keeps undefined requested polar values in the table rows", () => {
+            const config = {
+                chartType: "polar",
+                thetasToUse: [0],
+                optionalDesiredXValues: [90],
+                getRvalueFn: () => () => [NaN],
+                calculate: () => NaN,
+                ignoreRvalueBeyond: 0,
+                layoutTitle: "Polar Plot",
+                currentExpression: "theta",
+                plotName: "Radius",
+                xaxisTickCount: 4,
+                displayMode: "radians",
+                xaxisRange: [0, 2]
+            };
+
+            expect(getPolarPlotData(config).tableRows).toEqual([
+                { thetaRadians: Math.PI / 2, thetaDegrees: 90, rValue: null }
+            ]);
+        });
+
+        it("shows defined polar values even when the plot filters them out", () => {
+            const config = {
+                chartType: "polar",
+                thetasToUse: [0],
+                optionalDesiredXValues: [45, 90],
+                getRvalueFn: () => () => [NaN],
+                calculate: ({ theta }) => theta < 1 ? -1 : 200,
+                ignoreRvalueBeyond: 100,
+                layoutTitle: "Polar Plot",
+                currentExpression: "theta",
+                plotName: "Radius",
+                xaxisTickCount: 4,
+                displayMode: "radians",
+                xaxisRange: [0, 2]
+            };
+
+            expect(getPolarPlotData(config).tableRows.map(row => row.rValue)).toEqual([-1, 200]);
         });
 
         it("uses the expression as the plot name when the configured name is blank", () => {
             const config = {
                 thetasToUse: [0],
                 getRvalueFn: () => () => [NaN],
+                calculate: () => NaN,
+                ignoreRvalueBeyond: 0,
                 layoutTitle: "Polar Plot",
                 currentExpression: "sin(theta)",
                 plotName: "       ",

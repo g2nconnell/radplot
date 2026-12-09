@@ -39,6 +39,11 @@ html body {
   text-shadow: 2px 2px 0px #000;
 }
 
+h3.app-subtitle {
+    margin-top: 0;
+    font-weight: 400;
+}
+
 button.help-button {
   background-color: var(--accent-color);
   color: var(--text-color);
@@ -183,6 +188,10 @@ div.valuesTableContainer table td {
 div.valuesTableContainer table th {
     font-size: 20px;
     text-decoration: underline;
+}
+
+.table-status {
+    margin-top: 8px;
 }
 
 

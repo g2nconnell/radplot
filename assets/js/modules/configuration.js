@@ -19,7 +19,10 @@ export default class Configuration {
         this.xaxisRange = formData.get("xaxisRange") ? formData.get("xaxisRange").split(',').map(Number) : null;
         this.yaxisRange = formData.get("yaxisRange") ? formData.get("yaxisRange").split(',').map(Number) : null;
         this.sampleCount = formData.get("sampleCount") ? parseInt(formData.get("sampleCount")) : 100;
-        this.optionalDesiredXValues = formData.get("desiredXValues") ? formData.get("desiredXValues").split(',').map(Number) : null;
+        this.optionalDesiredXValues = this.parseOptionalNumberList(
+            formData.get("desiredXValues"),
+            "Desired table values"
+        );
         this.ast = null;
         const expressionText = formData.get("functionText") ?? "";
         const expressionTexts = expressionText
@@ -76,19 +79,22 @@ export default class Configuration {
         let thetas = null;
         const thetasString = formData.get("thetasToUse");
         if (thetasString) {
-            thetas = [];
-            const degreeValues = thetasString.split(',');
-            for (const degree of degreeValues) {
-                let num;
-                try {
-                    num = parseInt(degree);
-                    thetas.push(num);
-                } catch(error) {
-                    console.log(error);
-                }
-            }
+            thetas = this.parseOptionalNumberList(thetasString, "Polar plot sample angles");
         }
         return thetas;
+    }
+
+    parseOptionalNumberList(value, label) {
+        if (!value?.trim()) {
+            return null;
+        }
+
+        const values = value.split(",").map(item => item.trim());
+        const parsedValues = values.map(Number);
+        if (values.some(item => item === "") || !parsedValues.every(Number.isFinite)) {
+            throw new RangeError(`${label} must be a comma-separated list of finite numbers.`);
+        }
+        return parsedValues;
     }
 
     getRvalueFn(ast = this.ast) {

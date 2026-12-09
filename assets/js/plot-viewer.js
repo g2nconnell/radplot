@@ -58,6 +58,7 @@ function createResultsTable(id, plotData, headings) {
     for (const heading of headings) {
         const header = document.createElement("th");
         header.textContent = heading;
+        header.scope = "col";
         headerRow.appendChild(header);
     }
     head.appendChild(headerRow);
@@ -71,8 +72,8 @@ function updateRvalueTable(plotData) {
     const expressionData = plotData.traces ?? [plotData];
     const includeExpression = expressionData.length > 1;
     const headings = includeExpression
-        ? ["Expression", "theta: radians", "theta: degrees", "r-value"]
-        : ["theta: radians", "theta: degrees", "r-value"];
+        ? ["Expression", "theta (radians)", "theta (degrees)", "r"]
+        : ["theta (radians)", "theta (degrees)", "r"];
     const table = createResultsTable("rValueTable", plotData, headings);
     appendRTableRows(table, expressionData, includeExpression);
 }
@@ -80,105 +81,113 @@ function updateRvalueTable(plotData) {
 function updateXYvalueTable(plotData) {
     const expressionData = plotData.traces ?? [plotData];
     const includeExpression = expressionData.length > 1;
+    const isAngle = expressionData.some(expression => expression.xValsAreAngles);
+    const inputHeading = isAngle
+        ? `theta (${expressionData[0]?.displayMode === "radians" ? "radians" : "degrees"})`
+        : "x";
     const headings = includeExpression
-        ? ["Expression", "X-Value", "Y-Value"]
-        : ["X-Value", "Y-Value"];
+        ? ["Expression", inputHeading, "f(x)"]
+        : [inputHeading, "f(x)"];
     const table = createResultsTable("xyValueTable", plotData, headings);
     appendXYTableRows(table, expressionData, includeExpression);
 }
 
 function appendRTableRows(table, expressionData, includeExpression) {
-    let hasDesiredValues = false;
-    let missingDesiredValue = false;
+    let hasUndefinedValues = false;
     for (const plotData of expressionData) {
-        if (table && plotData?.rValues && plotData.degreeValues && plotData.thetaValues) {
-            hasDesiredValues = hasDesiredValues || Boolean(plotData.optionalDesiredXValues?.length);
-            if (!filterDesiredDegreeValues(plotData) && plotData.optionalDesiredXValues?.length) {
-                missingDesiredValue = true;
-            }
-            for (let index = 0; index < plotData.rValues.length; index++) {
+        const rows = getPolarTableRows(plotData);
+        if (table && rows) {
+            for (const values of sortRows(rows, row => row.thetaDegrees)) {
                 const row = document.createElement("tr");
                 if (includeExpression) {
                     appendCell(row, plotData.plotName);
                 }
-                appendCell(row, plotData.thetaValues[index].toFixed(3));
-                appendCell(row, plotData.degreeValues[index].toFixed(0));
-                appendCell(row, plotData.rValues[index]);
+                appendCell(row, formatNumber(values.thetaRadians, 4));
+                appendCell(row, formatNumber(values.thetaDegrees, 3));
+                appendCell(row, formatNumber(values.rValue, 3));
+                hasUndefinedValues = hasUndefinedValues || isUndefinedValue(values.rValue);
                 table.tBodies[0].appendChild(row);
             }
         }
     }
-    if (hasDesiredValues && missingDesiredValue) {
-        alert("None of the desired x-values were found in the calculated x-values. Showing all values.");
-    }
-}
-
-function filterDesiredDegreeValues(plotData) {
-    const desiredXValues = plotData.optionalDesiredXValues;
-    if (!Array.isArray(desiredXValues) || desiredXValues.length === 0) {
-        return true;
-    }
-
-    const filteredIndexes = desiredXValues
-        .map(desiredDegree => plotData.degreeValues.indexOf(desiredDegree))
-        .filter(index => index !== -1);
-    if (filteredIndexes.length === 0) {
-        return false;
-    }
-
-    plotData.degreeValues = filteredIndexes.map(index => plotData.degreeValues[index]);
-    plotData.rValues = filteredIndexes.map(index => plotData.rValues[index]);
-    plotData.thetaValues = filteredIndexes.map(index => plotData.thetaValues[index]);
-    return true;
-}
-
-function filterDesiredXValues(plotData) {
-    const desiredXValues = plotData.optionalDesiredXValues;
-    if (!Array.isArray(desiredXValues) || desiredXValues.length === 0) {
-        return true;
-    }
-
-    const filteredIndexes = desiredXValues
-        .map(desiredX => plotData.xValues.indexOf(desiredX))
-        .filter(index => index !== -1);
-    if (filteredIndexes.length === 0) {
-        return false;
-    }
-
-    plotData.xValues = filteredIndexes.map(index => plotData.xValues[index]);
-    plotData.yValues = filteredIndexes.map(index => plotData.yValues[index]);
-    return true;
+    addUndefinedStatus(table, hasUndefinedValues);
 }
 
 function appendXYTableRows(table, expressionData, includeExpression) {
-    let hasDesiredValues = false;
-    let missingDesiredValue = false;
+    let hasUndefinedValues = false;
     for (const plotData of expressionData) {
-        if (table && plotData?.xValues && plotData.yValues) {
-            hasDesiredValues = hasDesiredValues || Boolean(plotData.optionalDesiredXValues?.length);
-            if (!filterDesiredXValues(plotData) && plotData.optionalDesiredXValues?.length) {
-                missingDesiredValue = true;
-            }
-            for (let index = 0; index < plotData.xValues.length; index++) {
+        const rows = getCartesianTableRows(plotData);
+        if (table && rows) {
+            for (const values of sortRows(rows, row => row.xValue)) {
                 const row = document.createElement("tr");
                 if (includeExpression) {
                     appendCell(row, plotData.plotName);
                 }
-                let xValue = plotData.xValues[index];
+                let xValue = values.xValue;
                 if (plotData.xValsAreAngles && plotData.displayMode === "radians") {
-                    xValue = (xValue * Math.PI / 180).toFixed(4);
+                    xValue = Number(xValue) * Math.PI / 180;
                 }
-                appendCell(row, xValue);
-                appendCell(row, plotData.yValues[index] !== null
-                    ? plotData.yValues[index].toFixed(3)
-                    : "undefined");
+                appendCell(row, formatNumber(xValue, 4));
+                appendCell(row, formatNumber(values.yValue, 3));
+                hasUndefinedValues = hasUndefinedValues || isUndefinedValue(values.yValue);
                 table.tBodies[0].appendChild(row);
             }
         }
     }
-    if (hasDesiredValues && missingDesiredValue) {
-        alert("None of the desired x-values were found in the calculated x-values. Showing all values.");
+    addUndefinedStatus(table, hasUndefinedValues);
+}
+
+function getCartesianTableRows(plotData) {
+    if (Array.isArray(plotData?.tableRows)) {
+        return plotData.tableRows;
     }
+    if (!plotData?.xValues || !plotData.yValues) {
+        return null;
+    }
+    return plotData.xValues.map((xValue, index) => ({
+        xValue,
+        yValue: plotData.yValues[index]
+    }));
+}
+
+function getPolarTableRows(plotData) {
+    if (Array.isArray(plotData?.tableRows)) {
+        return plotData.tableRows;
+    }
+    if (!plotData?.rValues || !plotData.degreeValues || !plotData.thetaValues) {
+        return null;
+    }
+    return plotData.rValues.map((rValue, index) => ({
+        rValue,
+        thetaDegrees: plotData.degreeValues[index],
+        thetaRadians: plotData.thetaValues[index]
+    }));
+}
+
+function sortRows(rows, getValue) {
+    return [...rows].sort((left, right) => getValue(left) - getValue(right));
+}
+
+function formatNumber(value, decimals) {
+    if (isUndefinedValue(value)) {
+        return "undefined";
+    }
+    return Number(value).toFixed(decimals);
+}
+
+function isUndefinedValue(value) {
+    return value === null || value === undefined || !Number.isFinite(Number(value));
+}
+
+function addUndefinedStatus(table, hasUndefinedValues) {
+    if (!table || !hasUndefinedValues) {
+        return;
+    }
+    const status = document.createElement("p");
+    status.className = "table-status";
+    status.setAttribute("role", "status");
+    status.textContent = "Undefined function values are marked in the table.";
+    table.after(status);
 }
 
 function appendCell(row, value) {
