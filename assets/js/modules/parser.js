@@ -12,12 +12,13 @@
         │       └── -30
         └── 4
 
-    We'll use four basic node types:
+    The AST uses these node types:
         NumberLiteral
         UnaryExpression
         BinaryExpression
         CallExpression
         Identifier
+        Equation
 */
 
 
@@ -65,7 +66,14 @@ export default class Parser {
     }
 
     parse() {
-        const expression = this.expression();
+        const left = this.expression();
+        const expression = this.match("EQUALS")
+            ? {
+                type: "Equation",
+                left,
+                right: this.expression()
+            }
+            : left;
 
         this.expect("EOF");
 

@@ -46,6 +46,26 @@ export default class Configuration {
                 throw new SyntaxError(message);
             }
         });
+        const equationCount = this.expressions.filter(
+            item => item.ast.type === "Equation"
+        ).length;
+        if (equationCount > 0 && this.chartType === "polar") {
+            throw new SyntaxError(
+                "Implicit equations require Cartesian chart type."
+            );
+        }
+        if (equationCount > 0) {
+            for (const expression of this.expressions) {
+                if (expression.ast.type !== "Equation") {
+                    expression.ast = {
+                        type: "Equation",
+                        left: { type: "Identifier", name: "y" },
+                        right: expression.ast
+                    };
+                }
+            }
+        }
+        this.plotMode = equationCount > 0 ? "implicit" : this.chartType;
         this.currentExpression = this.expressions[0].expression;
         this.ast = this.expressions[0].ast;
         this.thetafn = x => this.calculate({ theta: x, x });
@@ -70,7 +90,9 @@ export default class Configuration {
         let retVal;
         if (ast) {
             const evaluator = new Evaluator(variables);
-            retVal = evaluator.evaluate(ast);
+            retVal = ast.type === "Equation"
+                ? evaluator.evaluate(ast.left) - evaluator.evaluate(ast.right)
+                : evaluator.evaluate(ast);
         }
         return retVal;
     }

@@ -1,6 +1,7 @@
 import { PLOT_DATA_STORAGE_KEY } from "./modules/plotDataStorage.js";
 import * as PolarPlotter from "./modules/polarplotter.js";
 import * as CartesianPlotter from "./modules/cartesianplotter.js";
+import * as ImplicitPlotter from "./modules/implicitplotter.js";
 
 export function renderPlotResult(result) {
     if (!result || !result.plotData) {
@@ -16,8 +17,12 @@ export function renderPlotResult(result) {
         PolarPlotter.renderPolarPlot(result.plotData);
         updateRvalueTable(result.plotData);
     } else if (result.chartType === "cartesian") {
-        CartesianPlotter.renderCartesianPlot(result.plotData);
-        updateXYvalueTable(result.plotData);
+        if (result.plotData.plotMode === "implicit") {
+            ImplicitPlotter.renderImplicitPlot(result.plotData);
+        } else {
+            CartesianPlotter.renderCartesianPlot(result.plotData);
+            updateXYvalueTable(result.plotData);
+        }
     } else {
         throw new RangeError(`Unsupported chart type '${result.chartType}'.`);
     }

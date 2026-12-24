@@ -14,6 +14,14 @@ describe("cartesianplotter", () => {
             yaxisRange: [-4, 4]
         })).toEqual(expect.objectContaining({
             title: { text: "y = x" },
+            legend: {
+                orientation: "v",
+                x: 0.5,
+                xanchor: "center",
+                y: -0.3,
+                yanchor: "top"
+            },
+            margin: expect.objectContaining({ b: 84 }),
             xaxis: expect.objectContaining({ title: { text: "x" }, range: [-2, 2] }),
             yaxis: expect.objectContaining({ title: { text: "y" }, range: [-4, 4] })
         }));
@@ -201,5 +209,6 @@ describe("cartesianplotter", () => {
         expect(traces).toHaveLength(2);
         expect(traces.map(trace => trace.name)).toEqual(["y = x", "y = 2x"]);
         expect(traces[0].line.color).not.toBe(traces[1].line.color);
+        expect(newPlot.mock.calls[0][2].margin.b).toBe(108);
     });
 });

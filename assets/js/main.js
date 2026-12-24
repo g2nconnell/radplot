@@ -1,6 +1,7 @@
 import Configuration from "./modules/configuration.js";
 import * as PolarPlotter from "./modules/polarplotter.js";
 import * as CartesianPlotter from "./modules/cartesianplotter.js";
+import * as ImplicitPlotter from "./modules/implicitplotter.js";
 import { PLOT_DATA_STORAGE_KEY } from "./modules/plotDataStorage.js";
 
 export function generatePlot(event) {
@@ -11,9 +12,11 @@ export function generatePlot(event) {
         const isPolar = config.chartType === 'polar';
         const expressionPlotData = config.expressions.map(expression => {
             const expressionConfig = config.getExpressionConfig(expression);
-            return isPolar
-                ? PolarPlotter.getPolarPlotData(expressionConfig)
-                : CartesianPlotter.getCartesianPlotData(expressionConfig);
+            return config.plotMode === "implicit"
+                ? ImplicitPlotter.getImplicitPlotData(expressionConfig)
+                : isPolar
+                    ? PolarPlotter.getPolarPlotData(expressionConfig)
+                    : CartesianPlotter.getCartesianPlotData(expressionConfig);
         });
         const plotData = expressionPlotData.length > 1
             ? { ...expressionPlotData[0], traces: expressionPlotData }

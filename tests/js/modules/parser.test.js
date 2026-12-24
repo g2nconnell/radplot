@@ -93,6 +93,29 @@ describe("Parser", () => {
             });
         });
 
+        it("parses a complete equation without changing expression parsing", () => {
+            expect(new Parser(tokensFor("1 = x^2 + y^2")).parse()).toEqual({
+                type: "Equation",
+                left: { type: "NumberLiteral", value: 1 },
+                right: {
+                    type: "BinaryExpression",
+                    operator: "+",
+                    left: {
+                        type: "BinaryExpression",
+                        operator: "^",
+                        left: { type: "Identifier", name: "x" },
+                        right: { type: "NumberLiteral", value: 2 }
+                    },
+                    right: {
+                        type: "BinaryExpression",
+                        operator: "^",
+                        left: { type: "Identifier", name: "y" },
+                        right: { type: "NumberLiteral", value: 2 }
+                    }
+                }
+            });
+        });
+
         it("throws when tokens remain after the expression", () => {
             expect(() => new Parser(tokensFor("1 2")).parse()).toThrow(
                 "Expected EOF, but found NUMBER"

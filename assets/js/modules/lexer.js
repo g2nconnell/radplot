@@ -25,6 +25,7 @@ EOF
 
 Supported Grammar
 
+equation    → expression ("=" expression)?
 expression  → term (("+" | "-") term)*
 term        → power (("*" | "/") power)*
 power       → unary ("^" power)?
@@ -83,6 +84,7 @@ export default class Lexer {
                 "*": "MULTIPLY",
                 "/": "DIVIDE",
                 "^": "POWER",
+                "=": "EQUALS",
                 "(": "LPAREN",
                 ")": "RPAREN",
                 ",": "COMMA"

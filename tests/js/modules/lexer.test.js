@@ -68,6 +68,14 @@ describe("Lexer", () => {
             ]);
         });
 
+        it("tokenizes equation separators", () => {
+            expect(new Lexer("1 = x^2 + y^2").tokenize().map(token => token.type))
+                .toEqual([
+                    "NUMBER", "EQUALS", "IDENTIFIER", "POWER", "NUMBER",
+                    "PLUS", "IDENTIFIER", "POWER", "NUMBER", "EOF"
+                ]);
+        });
+
         it("throws for unexpected characters", () => {
             expect(() => new Lexer("x @ 2").tokenize()).toThrow(
                 "Unexpected character '@' at position 2"
