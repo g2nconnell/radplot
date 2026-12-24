@@ -43,6 +43,14 @@ describe("polarplotter", () => {
             });
 
             expect(layout.title).toEqual({ text: "Polar Plot" });
+            expect(layout.legend).toEqual({
+                orientation: "v",
+                x: 0.5,
+                xanchor: "center",
+                y: -0.2,
+                yanchor: "top"
+            });
+            expect(layout.margin.b).toBe(84);
             expect(layout.polar.angularaxis.tickvals).toEqual(getAxisTickLabels(4).tickValues);
             expect(layout.polar.angularaxis.ticktext).toEqual(getAxisTickLabels(4).radianTickLabels);
             expect(layout.polar.radialaxis.range).toEqual([0, 5]);
@@ -149,6 +157,7 @@ describe("polarplotter", () => {
             renderPolarPlot(plotData);
 
             const traces = newPlot.mock.calls[0][1];
+            expect(newPlot.mock.calls[0][2].margin.b).toBe(108);
             expect(traces).toHaveLength(2);
             expect(traces[1].name).toBe("Radius (Negative r)             ");
             expect(traces[1].line.color).toBe("lightcoral");

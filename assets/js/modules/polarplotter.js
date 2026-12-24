@@ -19,6 +19,16 @@ export function getPolarPlotLayout(layoutConfig = {title: "Polar Plot", displayM
             color: '#000'
         },
         showlegend: true,
+        legend: {
+            orientation: "v",
+            x: 0.5,
+            xanchor: "center",
+            y: -0.2,
+            yanchor: "top"
+        },
+        margin: {
+            b: 60 + 24 * (layoutConfig.legendItemCount ?? 1)
+        },
         orientation: -90,
         polar: {
             angularaxis: {
@@ -148,7 +158,8 @@ export function renderPolarPlot(plotData = {}) {
         xaxisTickCount: plotData.xaxisTickCount,
         xaxisRange: plotData.xaxisRange, // Set range based on max r value
         chartType: plotData.chartType,
-        xValsAreAngles: plotData.xValsAreAngles
+        xValsAreAngles: plotData.xValsAreAngles,
+        legendItemCount: data.length
     };
     const layout = getPolarPlotLayout(layoutConfig);
 

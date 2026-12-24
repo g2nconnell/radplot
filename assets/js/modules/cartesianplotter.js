@@ -16,6 +16,16 @@ export function getCartesianPlotLayout(layoutConfig = {}) {
             color: "#000"
         },
         showlegend: true,
+        legend: {
+            orientation: "v",
+            x: 0.5,
+            xanchor: "center",
+            y: -0.3,
+            yanchor: "top"
+        },
+        margin: {
+            b: 60 + 24 * (layoutConfig.legendItemCount ?? 1)
+        },
         xaxis: {
             title: { text: layoutConfig.xValsAreAngles ? "theta" : "x" },
             zeroline: true
@@ -163,7 +173,8 @@ export function renderCartesianPlot(plotData = {}) {
         displayMode: plotData.displayMode,
         xaxisTickCount: plotData.xaxisTickCount,
         chartType: plotData.chartType,
-        xValsAreAngles: plotData.xValsAreAngles
+        xValsAreAngles: plotData.xValsAreAngles,
+        legendItemCount: traces.length
     });
 
     Plotly.newPlot("cartesianPlot", traces, layout);

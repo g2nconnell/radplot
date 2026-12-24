@@ -123,6 +123,23 @@ describe("main UI handlers", () => {
         expect(window.open).toHaveBeenCalledTimes(1);
     });
 
+    it("stores an implicit equation as a Cartesian contour plot", () => {
+        const form = buildDom({
+            chartType: "cartesian",
+            functionText: "1 = x^2 + y^2",
+            xaxisRange: "-1,1"
+        });
+
+        generatePlot({ preventDefault: vi.fn(), target: form });
+
+        const result = JSON.parse(sessionStorage.getItem(PLOT_DATA_STORAGE_KEY));
+        expect(result.chartType).toBe("cartesian");
+        expect(result.plotData.plotMode).toBe("implicit");
+        expect(result.plotData.xValues).toHaveLength(100);
+        expect(result.plotData.zValues).toHaveLength(100);
+        expect(window.open).toHaveBeenCalledTimes(1);
+    });
+
     it("stores multiple polar expressions together for the viewer tab", () => {
         const form = buildDom({
             functionText: "theta\n\n2 * theta",

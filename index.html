@@ -77,8 +77,8 @@
                     </div>
                 </div>
                 <div class="inputContainer">
-                    <label class="ontop" for="functionText">y = </label>
-                    <textarea id="functionText" name="functionText" placeholder="E.g., sqrt(10 / (cos(2 * theta)))" rows="5"></textarea>
+                    <label class="ontop" for="functionText">Expression or equation:</label>
+                    <textarea id="functionText" name="functionText" placeholder="E.g., sin(x) or 1 = x^2 + y^2" rows="5"></textarea>
                     <button type="button" popovertarget="functionInputInfo" class="infoButton"></button>
                     <div id="expressionErrorContainer" class="errorContainer" hidden>
                         <div class="errortriangle">&#9650;</div>
@@ -88,16 +88,16 @@
                         </div>
                     </div>
                     <div id="functionInputInfo" class="popoverContent" popover>
-                        <p>Enter one or more mathematical expressions for y. Expressions are separated by blank lines.</p>
-                        <p>Enter a mathematical expression for y in terms of x (or theta if using polar coordinates). Use standard mathematical functions and operators. For example:</p>
-                        <p>Enter multiple expressions by separating them with a blank line.</p>
+                        <p>In Cartesian mode, an expression without an equals sign is interpreted as y = expression. Enter a complete equation to plot its implicit curve, such as 1 = x^2 + y^2. In Polar mode, enter an expression in theta as before.</p>
+                        <p>Use standard mathematical functions and operators. For example:</p>
                         <ul>
                             <li><code>sqrt(10 / (cos(2 * theta)))</code></li>
                             <li><code>sin(x) + cos(x)</code></li>
-                            <li><code>exp(-x^2)</code></li>
+                            <li><code>1 = x^2 + y^2</code></li>
+                            <li><code>y = x^2</code></li>
                         </ul>
                         <p>Use explicit multiplication (e.g., 2 * x instead of 2x).</p>
-                        <p>Ensure that your expression is valid and does not contain any syntax errors.</p>
+                        <p>Separate multiple expressions or equations with a blank line. Use the x- and y-axis ranges to choose the visible region for implicit curves.</p>
                     </div>
                 </div>
                 <div id="desiredXValuesContainer" class="inputsGroupContainer  verticallyClose">

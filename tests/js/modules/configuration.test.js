@@ -66,6 +66,46 @@ describe("Configuration", () => {
             expect(config.getExpressionConfig(config.expressions[1]).calculate({ theta: 3 })).toBe(6);
         });
 
+        it("keeps no-equals Cartesian expressions as y=f(x)", () => {
+            const config = new Configuration(formData({
+                chartType: "cartesian",
+                functionText: "x^2"
+            }));
+
+            expect(config.plotMode).toBe("cartesian");
+            expect(config.getExpressionConfig(config.expressions[0]).calculate({ x: 3 })).toBe(9);
+        });
+
+        it("evaluates complete equations as residuals for implicit plots", () => {
+            const config = new Configuration(formData({
+                chartType: "cartesian",
+                functionText: "1 = x^2 + y^2"
+            }));
+
+            expect(config.plotMode).toBe("implicit");
+            expect(config.getExpressionConfig(config.expressions[0]).calculate({ x: 1, y: 0 })).toBe(0);
+            expect(config.getExpressionConfig(config.expressions[0]).calculate({ x: 0, y: 0 })).toBe(1);
+        });
+
+        it("interprets no-equals expressions as y=expression in a mixed implicit plot", () => {
+            const config = new Configuration(formData({
+                chartType: "cartesian",
+                functionText: "x^2\n\n1 = x^2 + y^2"
+            }));
+
+            expect(config.plotMode).toBe("implicit");
+            expect(config.getExpressionConfig(config.expressions[0]).calculate({ x: 2, y: 4 })).toBe(0);
+        });
+
+        it("rejects implicit equations in Polar mode", () => {
+            expect(() => new Configuration(formData({
+                chartType: "polar",
+                functionText: "1 = x^2 + y^2"
+            }))).toThrowError(new SyntaxError(
+                "Implicit equations require Cartesian chart type."
+            ));
+        });
+
         it("identifies which expression contains a syntax error", () => {
             expect(() => new Configuration(formData({
                 functionText: "theta\n\n2 @ theta"

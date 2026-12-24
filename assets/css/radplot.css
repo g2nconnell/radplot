@@ -249,3 +249,8 @@ a:hover {
     opacity: 0.8;
     cursor: pointer;
 }
+
+/* plotly overrides */
+.js-plotly-plot g.infolayer g.legend g.scrollbox > g.groups {
+    transform: translate(-10px, 0px);
+}

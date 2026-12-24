@@ -77,6 +77,28 @@ describe("plot viewer", () => {
         expect(document.querySelector("#xyValueTable tbody tr:last-child").textContent).toBe("1.57082.000");
     });
 
+    it("renders implicit equations as contours without a function-value table", () => {
+        renderPlotResult({
+            chartType: "cartesian",
+            plotData: {
+                plotMode: "implicit",
+                xValues: [-1, 0, 1],
+                yValues: [-1, 0, 1],
+                zValues: [[-1, 0, -1], [0, 1, 0], [-1, 0, -1]],
+                xaxisRange: [-1, 1],
+                yaxisRange: [-1, 1],
+                plotName: "1 = x^2 + y^2"
+            }
+        });
+
+        expect(plotlyMock.newPlot).toHaveBeenCalledWith(
+            "cartesianPlot",
+            [expect.objectContaining({ type: "contour" })],
+            expect.any(Object)
+        );
+        expect(document.querySelector("#xyValueTable")).toBeNull();
+    });
+
     it("does not mutate the plot data when rendering the table", () => {
         const plotData = {
             xValues: [0, 1],

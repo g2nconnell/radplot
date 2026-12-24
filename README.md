@@ -8,6 +8,8 @@ Generated plots and their results tables open in a separate browser tab. Allow p
 
 More than one equation can be displayed at the same time.  Equations are delimited by a blank line.
 
+In Cartesian mode, an expression without an equals sign keeps the existing behavior and is interpreted as `y = expression`. Enter a complete equation to plot an implicit curve, for example `1 = x^2 + y^2` for a circle or `y = x^2` for a parabola. Implicit equations use the configured x- and y-axis ranges.
+
 The parser currently supports sin, cos, tan, min, max, pow, sqrt and all the basic arithmetic operators and is a good example of such parsers in JavaScript.
 
 ### Try It Out!
