@@ -10,7 +10,9 @@ More than one equation can be displayed at the same time.  Equations are delimit
 
 In Cartesian mode, an expression without an equals sign keeps the existing behavior and is interpreted as `y = expression`. Enter a complete equation to plot an implicit curve, for example `1 = x^2 + y^2` for a circle or `y = x^2` for a parabola. Implicit equations use the configured x- and y-axis ranges.
 
-The parser currently supports sin, cos, tan, min, max, pow, sqrt and all the basic arithmetic operators and is a good example of such parsers in JavaScript.
+Absolute values can be written as `|x - 2|` or as `abs(x - 2)`. The parser also supports sin, cos, tan, min, max, pow, sqrt and all the basic arithmetic operators.
+
+Finite sums use `sum(expression, index, lower, upper)`, with inclusive integer bounds. For example, `4/pi * sum(sin((2*n - 1)*x)/(2*n - 1), n, 1, 50)` plots a 50-term square-wave Fourier approximation. A single expression is limited to 10,000 total summation terms, including nested sums.
 
 ### Try It Out!
 [Try Math Plotter](https://g2nconnell.github.io/radplot/)
