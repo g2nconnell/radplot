@@ -96,6 +96,9 @@
                             <li><code>1 = x^2 + y^2</code></li>
                             <li><code>y = x^2</code></li>
                         </ul>
+                        <p>Absolute value can be written as <code>abs(expression)</code> or between vertical bars as <code>|expression|</code>. For example, <code>abs(x - 2)</code> and <code>|x - 2|</code> are equivalent. Bars can be nested, as in <code>||x| - 1|</code>.</p>
+                        <p>Finite sums use <code>sum(expression, index, lower, upper)</code>. The integer bounds are inclusive. For example, <code>sum(n^2, n, 1, 4)</code> adds 1^2 + 2^2 + 3^2 + 4^2. A single expression is limited to 10,000 total summation terms, including nested sums.</p>
+                        <p>For example, this plots a 50-term Fourier approximation of a square wave: <code>4/pi * sum(sin((2*n - 1)*x)/(2*n - 1), n, 1, 50)</code>.</p>
                         <p>Use explicit multiplication (e.g., 2 * x instead of 2x).</p>
                         <p>Separate multiple expressions or equations with a blank line. Use the x- and y-axis ranges to choose the visible region for implicit curves.</p>
                     </div>

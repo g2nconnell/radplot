@@ -76,6 +76,20 @@ describe("Lexer", () => {
                 ]);
         });
 
+        it("tokenizes absolute-value delimiters without inserting multiplication inside them", () => {
+            expect(new Lexer("|x + 1|").tokenize().map(token => token.type)).toEqual([
+                "BAR", "IDENTIFIER", "PLUS", "NUMBER", "BAR", "EOF"
+            ]);
+        });
+
+        it("recognizes sum as a function call", () => {
+            expect(new Lexer("sum(n*x, n, 1, 10)").tokenize().map(token => token.type)).toEqual([
+                "IDENTIFIER", "LPAREN", "IDENTIFIER", "MULTIPLY", "IDENTIFIER",
+                "COMMA", "IDENTIFIER", "COMMA", "NUMBER", "COMMA", "NUMBER",
+                "RPAREN", "EOF"
+            ]);
+        });
+
         it("throws for unexpected characters", () => {
             expect(() => new Lexer("x @ 2").tokenize()).toThrow(
                 "Unexpected character '@' at position 2"

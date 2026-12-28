@@ -34,6 +34,7 @@ primary   → NUMBER
           | IDENTIFIER
           | FUNCTION_NAME "(" arguments ")"
           | "(" expression ")"
+          | "|" expression "|"
 
 arguments → expression ("," expression)*
 
@@ -87,7 +88,8 @@ export default class Lexer {
                 "=": "EQUALS",
                 "(": "LPAREN",
                 ")": "RPAREN",
-                ",": "COMMA"
+                ",": "COMMA",
+                "|": "BAR"
             };
 
             if (operators[char]) {

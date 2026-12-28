@@ -19,6 +19,8 @@
         CallExpression
         Identifier
         Equation
+        absolute-value expressions as abs CallExpressions
+        SummationExpression
 */
 
 
@@ -81,8 +83,8 @@ export default class Parser {
     }
 
     // expression → term (("+" | "-") term)*
-    expression() {
-        let node = this.term();
+    expression(stopAtBar = false) {
+        let node = this.term(stopAtBar);
 
         while (
             this.current().type === "PLUS" ||
@@ -90,7 +92,7 @@ export default class Parser {
         ) {
             const operator = this.advance();
 
-            const right = this.term();
+            const right = this.term(stopAtBar);
 
             node = {
                 type: "BinaryExpression",
@@ -103,27 +105,48 @@ export default class Parser {
         return node;
     }
 
-    // term → power (("*" | "/") power)*
-    term() {
+    // term → power (("*" | "/") power | implicit multiplication)*
+    term(stopAtBar = false) {
         let node = this.power();
+        let lastFactorWasAbsoluteValue = this.isAbsoluteValue(node);
 
-        while (
-            this.current().type === "MULTIPLY" ||
-            this.current().type === "DIVIDE"
-        ) {
-            const operator = this.advance();
+        while (true) {
+            const token = this.current();
+            const isExplicitOperator = token.type === "MULTIPLY" || token.type === "DIVIDE";
+            const implicitAbsoluteValue = !stopAtBar && token.type === "BAR";
+            const implicitAfterAbsoluteValue = lastFactorWasAbsoluteValue &&
+                ["NUMBER", "IDENTIFIER", "LPAREN", "BAR"].includes(token.type);
+            if (!isExplicitOperator && !implicitAbsoluteValue && !implicitAfterAbsoluteValue) {
+                break;
+            }
 
+            const operator = isExplicitOperator ? this.advance().value : "*";
             const right = this.power();
 
             node = {
                 type: "BinaryExpression",
-                operator: operator.value,
+                operator,
                 left: node,
                 right: right
             };
+            lastFactorWasAbsoluteValue = this.isAbsoluteValue(right);
         }
 
         return node;
+    }
+
+    isAbsoluteValue(node) {
+        if (node.type === "CallExpression" && node.name === "abs") {
+            return true;
+        }
+
+        if (node.type === "UnaryExpression") {
+            return this.isAbsoluteValue(node.argument);
+        }
+
+        return node.type === "BinaryExpression" &&
+            (node.operator === "*" && this.isAbsoluteValue(node.right) ||
+                node.operator === "^" && this.isAbsoluteValue(node.left));
     }
 
     // power → unary ("^" power)?
@@ -166,6 +189,7 @@ export default class Parser {
     //           | IDENTIFIER
     //           | IDENTIFIER "(" arguments ")"
     //           | "(" expression ")"
+    //           | "|" expression "|"
     // arguments → expression ("," expression)*
     primary() {
         const token = this.current();
@@ -202,6 +226,25 @@ export default class Parser {
                     this.expect("RPAREN");
                 }
 
+                if (token.value === "sum") {
+                    if (args.length !== 4) {
+                        throw new Error(
+                            "sum expects an expression, an index variable, and two bounds"
+                        );
+                    }
+                    if (args[1].type !== "Identifier") {
+                        throw new Error("The summation index must be a variable name");
+                    }
+
+                    return {
+                        type: "SummationExpression",
+                        expression: args[0],
+                        index: args[1].name,
+                        lowerBound: args[2],
+                        upperBound: args[3]
+                    };
+                }
+
                 return {
                     type: "CallExpression",
                     name: token.value,
@@ -223,6 +266,17 @@ export default class Parser {
             this.expect("RPAREN");
 
             return node;
+        }
+
+        if (this.match("BAR")) {
+            const argument = this.expression(true);
+            this.expect("BAR");
+
+            return {
+                type: "CallExpression",
+                name: "abs",
+                arguments: [argument]
+            };
         }
 
         throw new Error(

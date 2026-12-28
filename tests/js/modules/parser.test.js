@@ -127,11 +127,36 @@ describe("Parser", () => {
             ["sin(2theta)", { theta: Math.PI / 4 }, 1],
             ["2sin(theta)", { theta: Math.PI / 2 }, 2],
             ["x(y)", { x: 2, y: 3 }, 6],
-            ["(x + 1)(x - 1)", { x: 3 }, 8]
-        ])("evaluates implicit multiplication in %s", (input, variables, expected) => {
+            ["(x + 1)(x - 1)", { x: 3 }, 8],
+            ["|-3|", {}, 3],
+            ["||x| - 1|", { x: -3 }, 2],
+            ["2|x|", { x: -3 }, 6],
+            ["|x|y", { x: -3, y: 4 }, 12],
+            ["|x|^2", { x: -3 }, 9],
+            ["sum(n*x, n, 1, 3)", { x: 2 }, 12],
+            ["sum(sum(i + j, j, 1, 2), i, 1, 2)", {}, 12],
+            ["sum(n, n, 1, 0)", {}, 0]
+        ])("evaluates expressions with multiplication, absolute values, and sums: %s", (input, variables, expected) => {
             const ast = new Parser(tokensFor(input)).parse();
 
             expect(new Evaluator(variables).evaluate(ast)).toBeCloseTo(expected);
+        });
+
+        it("restores an existing variable after evaluating the summation", () => {
+            const ast = new Parser(tokensFor("sum(n, n, 1, 3) + n")).parse();
+
+            expect(new Evaluator({ n: 10 }).evaluate(ast)).toBe(16);
+        });
+
+        it.each(["|x", "x|", "||"])("rejects malformed absolute-value expression %s", input => {
+            expect(() => new Parser(tokensFor(input)).parse()).toThrow();
+        });
+
+        it.each([
+            ["sum(x, n, 1)", "sum expects an expression, an index variable, and two bounds"],
+            ["sum(x, 1, 1, 2)", "The summation index must be a variable name"]
+        ])("rejects malformed summation syntax %s", (input, message) => {
+            expect(() => new Parser(tokensFor(input)).parse()).toThrow(message);
         });
     });
 
@@ -168,6 +193,32 @@ describe("Parser", () => {
                 },
                 right: { type: "NumberLiteral", value: 2 }
             });
+        });
+    });
+
+    describe("summation limits", () => {
+        it("requires integer bounds", () => {
+            const ast = new Parser(tokensFor("sum(n, n, 1.5, 3)")).parse();
+
+            expect(() => new Evaluator().evaluate(ast)).toThrow(
+                "Summation bounds must be safe integers."
+            );
+        });
+
+        it("rejects a summation with more than 10000 terms", () => {
+            const ast = new Parser(tokensFor("sum(1, n, 1, 10001)")).parse();
+
+            expect(() => new Evaluator().evaluate(ast)).toThrow(
+                "A summation cannot exceed 10000 terms."
+            );
+        });
+
+        it("limits the total terms evaluated, including nested sums", () => {
+            const ast = new Parser(tokensFor("sum(sum(1, j, 1, 101), i, 1, 101)")).parse();
+
+            expect(() => new Evaluator().evaluate(ast)).toThrow(
+                "An expression cannot evaluate more than 10000 summation terms."
+            );
         });
     });
 

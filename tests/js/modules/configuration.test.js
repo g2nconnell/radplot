@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Configuration from "/assets/js/modules/configuration.js";
+import { getCartesianPlotData } from "/assets/js/modules/cartesianplotter.js";
 
 function formData(values = {}) {
     return {
@@ -74,6 +75,40 @@ describe("Configuration", () => {
 
             expect(config.plotMode).toBe("cartesian");
             expect(config.getExpressionConfig(config.expressions[0]).calculate({ x: 3 })).toBe(9);
+        });
+
+        it("samples an absolute-value expression as a Cartesian graph", () => {
+            const config = new Configuration(formData({
+                chartType: "cartesian",
+                functionText: "|x|",
+                xaxisRange: "-2,2",
+                sampleCount: "5"
+            }));
+            const plotData = getCartesianPlotData(
+                config.getExpressionConfig(config.expressions[0])
+            );
+
+            expect(plotData.xValues).toEqual([-2, -1, 0, 1, 2]);
+            expect(plotData.yValues).toEqual([2, 1, 0, 1, 2]);
+        });
+
+        it("samples a finite Fourier series as a Cartesian graph", () => {
+            const config = new Configuration(formData({
+                chartType: "cartesian",
+                functionText: "4/pi * sum(sin((2*n - 1)*x)/(2*n - 1), n, 1, 5)",
+                xaxisRange: "-1.5707963267948966,1.5707963267948966",
+                sampleCount: "3"
+            }));
+            const plotData = getCartesianPlotData(
+                config.getExpressionConfig(config.expressions[0])
+            );
+            const expectedAtHalfPi = 4 / Math.PI * (
+                1 - 1 / 3 + 1 / 5 - 1 / 7 + 1 / 9
+            );
+
+            expect(plotData.yValues[0]).toBeCloseTo(-expectedAtHalfPi);
+            expect(plotData.yValues[1]).toBeCloseTo(0);
+            expect(plotData.yValues[2]).toBeCloseTo(expectedAtHalfPi);
         });
 
         it("evaluates complete equations as residuals for implicit plots", () => {
