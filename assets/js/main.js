@@ -50,6 +50,8 @@ function displaySyntaxError(error, reset=false) {
         errCont.removeAttribute('hidden');
         if (textarea) {
             textarea.classList.add("inputError");
+            textarea.setAttribute("aria-invalid", "true");
+            textarea.focus();
         }
         if (errorInput) {
             errorInput.value = error.message;
@@ -57,37 +59,48 @@ function displaySyntaxError(error, reset=false) {
     } else {
         errorInput.value = "";
         textarea.classList.remove("inputError")
+        textarea.removeAttribute("aria-invalid");
         errCont.setAttribute('hidden', 'true');
     }
 }
 
 export function resetPlotAndInputs() {
-    const isPolar = document.querySelector('input[name="chartType"]:checked').value === 'polar';
+    const polarChoice = document.querySelector('input[name="chartType"][value="polar"]');
+    const selectedChartType = document.querySelector('input[name="chartType"]:checked')?.value;
+    const isPolar = polarChoice ? polarChoice.defaultChecked : selectedChartType === 'polar';
     const checkbox = document.querySelector('input[type="checkbox"]#xValsAreAngles');
     if (checkbox) {    
         checkbox.setAttribute('checked', true);
     }
     const checkboxContainer = document.querySelector('div#xValsAreAnglesContainer');
     if (checkboxContainer) {
-        checkboxContainer.style.display = 'none';
+        checkboxContainer.style.display = isPolar ? 'none' : 'block';
     }
     const thetaDisplayModeContainer = document.querySelector('div#thetaDisplayModeContainer');
     if (thetaDisplayModeContainer) {
-        thetaDisplayModeContainer.style.display = 'block';
+        thetaDisplayModeContainer.style.display = isPolar || checkbox?.checked ? 'block' : 'none';
     }
     const displayModeSelect = document.querySelector('select#displayMode');
     if (displayModeSelect) {
         displayModeSelect.value = 'radians';
     }
-    const cartesianDetails = isPolar ? document.querySelector('details[itemid="polarPlotInputs"]') : document.querySelector('details[itemid="cartesianPlotInputs"]');
-    if (cartesianDetails) {
-        cartesianDetails.removeAttribute('open');
-        cartesianDetails.style.display = 'none';
+    const activeDetails = document.querySelector(
+        `details[itemid="${isPolar ? "polarPlotInputs" : "cartesianPlotInputs"}"]`
+    );
+    const inactiveDetails = document.querySelector(
+        `details[itemid="${isPolar ? "cartesianPlotInputs" : "polarPlotInputs"}"]`
+    );
+    if (activeDetails) {
+        activeDetails.removeAttribute('open');
+        activeDetails.style.display = 'block';
     }
-    const polarDetails = isPolar ? document.querySelector('details[itemid="cartesianPlotInputs"]') : document.querySelector('details[itemid="polarPlotInputs"]'); 
-    if (polarDetails) {
-        polarDetails.removeAttribute('open');
-        polarDetails.style.display = 'block';
+    if (inactiveDetails) {
+        inactiveDetails.removeAttribute('open');
+        inactiveDetails.style.display = 'none';
+    }
+    const polarSamplingContainer = document.querySelector("#polarSamplingContainer");
+    if (polarSamplingContainer) {
+        polarSamplingContainer.style.display = isPolar ? 'block' : 'none';
     }
     displaySyntaxError({}, true);
 }
@@ -128,9 +141,9 @@ export function onChartTypeChange(event) {
     if (thetaDisplayModeContainer) {
         thetaDisplayModeContainer.style.display = isPolar ? 'block' : 'none';
     }
-    const textarea = document.querySelector('textarea#functionText');
-    if (textarea) {
-        textarea.value = "";
+    const polarSamplingContainer = document.querySelector("#polarSamplingContainer");
+    if (polarSamplingContainer) {
+        polarSamplingContainer.style.display = isPolar ? 'block' : 'none';
     }
 }
 

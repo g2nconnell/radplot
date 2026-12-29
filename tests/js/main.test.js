@@ -46,6 +46,7 @@ function buildDom(overrides = {}) {
             <input name="thetaDisplayMode" value="${formValues.thetaDisplayMode}" />
             <input name="traceMode" value="${formValues.traceMode}" />
             <input name="xaxisTickCount" value="${formValues.xaxisTickCount}" />
+            <div id="polarSamplingContainer"></div>
             <input name="plotName" value="${formValues.plotName}" />
             <input name="layoutTitle" value="${formValues.layoutTitle}" />
             <button type="submit" data-action="createplot">Create plot</button>
@@ -161,12 +162,16 @@ describe("main UI handlers", () => {
 
     it("does not open a plot tab for invalid expressions", () => {
         const form = buildDom({ functionText: "theta @ 2" });
+        const expression = document.querySelector("textarea#functionText");
+        const focusSpy = vi.spyOn(expression, "focus");
 
         generatePlot({ preventDefault: vi.fn(), target: form });
 
         expect(window.open).not.toHaveBeenCalled();
         expect(document.querySelector("#expressionErrorContainer").hasAttribute("hidden")).toBe(false);
         expect(document.querySelector("#errorTextInput").value).toContain("Unexpected character");
+        expect(expression.getAttribute("aria-invalid")).toBe("true");
+        expect(focusSpy).toHaveBeenCalledOnce();
     });
 
     it("reports when the browser blocks the plot tab", () => {
@@ -210,12 +215,14 @@ describe("main UI handlers", () => {
         expect(errorContainer.hasAttribute("hidden")).toBe(true);
         expect(errorInput.value).toBe("");
         expect(textarea.classList.contains("inputError")).toBe(false);
+        expect(textarea.hasAttribute("aria-invalid")).toBe(false);
         expect(document.querySelector("#xValsAreAngles").hasAttribute("checked")).toBe(true);
         expect(document.querySelector("#xValsAreAnglesContainer").style.display).toBe("none");
         expect(document.querySelector("#thetaDisplayModeContainer").style.display).toBe("block");
         expect(document.querySelector("#displayMode").value).toBe("radians");
-        expect(document.querySelector('details[itemid="polarPlotInputs"]').style.display).toBe("none");
-        expect(document.querySelector('details[itemid="cartesianPlotInputs"]').style.display).toBe("block");
+        expect(document.querySelector("#polarSamplingContainer").style.display).toBe("block");
+        expect(document.querySelector('details[itemid="polarPlotInputs"]').style.display).toBe("block");
+        expect(document.querySelector('details[itemid="cartesianPlotInputs"]').style.display).toBe("none");
     });
 
     it("resets Cartesian controls when optional reset elements are absent", () => {
@@ -229,8 +236,8 @@ describe("main UI handlers", () => {
 
         resetPlotAndInputs();
 
-        expect(document.querySelector('details[itemid="cartesianPlotInputs"]').style.display).toBe("none");
-        expect(document.querySelector('details[itemid="polarPlotInputs"]').style.display).toBe("block");
+        expect(document.querySelector('details[itemid="cartesianPlotInputs"]').style.display).toBe("block");
+        expect(document.querySelector('details[itemid="polarPlotInputs"]').style.display).toBe("none");
     });
 
     it("updates angular controls for Cartesian plots", () => {
@@ -261,12 +268,25 @@ describe("main UI handlers", () => {
         expect(document.querySelector("#xValsAreAnglesContainer").style.display).toBe("block");
         expect(document.querySelector("#xValsAreAngles").checked).toBe(false);
         expect(document.querySelector("#thetaDisplayModeContainer").style.display).toBe("none");
-        expect(document.querySelector("textarea#functionText").value).toBe("");
+        expect(document.querySelector("textarea#functionText").value).toBe("old expression");
 
         document.querySelector('input[name="chartType"][value="polar"]').checked = true;
         onChartTypeChange({});
         expect(document.querySelector('details[itemid="polarPlotInputs"]').style.display).toBe("block");
         expect(document.querySelector("#xValsAreAngles").checked).toBe(true);
+        expect(document.querySelector("textarea#functionText").value).toBe("old expression");
+    });
+
+    it("shows polar sampling only for polar charts", () => {
+        buildDom({ chartType: "cartesian" });
+        const polarSampling = document.querySelector("#polarSamplingContainer");
+
+        onChartTypeChange({});
+        expect(polarSampling.style.display).toBe("none");
+
+        document.querySelector('input[name="chartType"][value="polar"]').checked = true;
+        onChartTypeChange({});
+        expect(polarSampling.style.display).toBe("block");
     });
 
     it("initializes a form when no optional action controls exist", () => {
