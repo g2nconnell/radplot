@@ -19,7 +19,7 @@ Finite sums use `sum(expression, index, lower, upper)`, with inclusive integer b
 
 ## Screenshots
 ### Plot Inputs
-![Screenshot of plot inputs](./assets/images/screenshot-of-plotinputs.gif)
+![Math Plotter version 1.4.0 plot setup screen. The heading says Create a plot, followed by Set up your chart, enter an expression, then generate a plot and results table. The form includes Plot details with Plot title, Plot name optional, and Polar or Cartesian chart type; Axes and units with Angle display, X-axis range, Y-axis range, and X-axis tick count; Expression or equation; and Results table and sampling with fields for specific result-table values and polar plot sample angles. A More polar plot options section appears above the Generate Plot and Reset buttons. A note says the plot opens in a new tab. The light-colored form is centered beneath a dark Math Plotter header, with blue headings and controls.](./assets/images/screenshot-of-plotinputs.gif)
 
 ### Polar Plot
 ![Screenshot of Polar Plot](./assets/images/screenshot-of-polarplot.gif)
