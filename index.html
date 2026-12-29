@@ -2,6 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title>Math Plotter</title>
         <link rel="stylesheet" href="./assets/css/radplot.css" />
         <script type="module" src="./assets/js/main.js"></script>
@@ -14,78 +15,116 @@
             </div>
             <button type="button" class="help-button" popovertarget="helpPopover" aria-label="Help">Help</button>
             <div id="helpPopover" popover>
-                <p>Plot mathematical equations using polar or Cartesian coordinates.</p>
-                <p>Enter your equation and configure the plot settings as needed.</p>
-                <p>Generate Plot opens the chart and results table in a new tab.</p>
-                <p>You can adjust the plot settings and replot to explore different visualizations.</p>
-                <p>Good luck and have fun plotting equations!</p>
+                <h2>How to use Math Plotter</h2>
+                <ol>
+                    <li>Choose <strong>Polar</strong> or <strong>Cartesian</strong> under Plot details.</li>
+                    <li>Enter an expression, set the visible ranges and units, then choose Generate Plot. The chart and results table open in a new tab; your inputs stay here for edits.</li>
+                </ol>
+                <p>Enter one expression per block; separate multiple expressions with a blank line. Use the syntax help beside the expression field for supported functions, equations, and more.</p>
+
+                <h3>Setup examples</h3>
+                <p>These are the settings to enter, not pictures of the resulting plots.</p>
+                <ul>
+                    <li><strong>Polar θ plot:</strong> Set Chart type to <strong>Polar</strong>; enter <code>1 + cos(2 * theta)</code>; set X-axis range to <code>0, 2</code> (this is the radial <code>r</code> range for polar charts); choose Radians or Degrees for angle labels. Polar samples default to 0–359 degrees.</li>
+                    <li><strong>Cartesian x plot:</strong> Set Chart type to <strong>Cartesian</strong>; leave <strong>X values are angles</strong> unchecked; enter <code>x^2</code>; set X-axis range to <code>-5, 5</code> and Y-axis range to <code>0, 25</code>.</li>
+                    <li><strong>Cartesian θ plot:</strong> Set Chart type to <strong>Cartesian</strong>; check <strong>X values are angles</strong>; choose Radians for angle labels; enter <code>sin(theta)</code>; set X-axis range to <code>-360, 360</code> (angular ranges are entered in degrees) and Y-axis range to <code>-1, 1</code>.</li>
+                </ul>
+
+                <h3>Ranges, units, and results</h3>
+                <ul>
+                    <li>For Cartesian x plots, X-axis range is numeric x. For Cartesian θ plots, it is an angle range entered in degrees. Y-axis range applies to Cartesian charts.</li>
+                    <li>In expressions, <code>theta</code> is evaluated in radians. Angle Display changes the chart's angle labels and the table's angle display, not the expression's input units.</li>
+                    <li><strong>Specific values for results table</strong> chooses table rows: enter numeric x-values for ordinary Cartesian plots, or degree values for angular plots. <strong>Polar plot sample angles</strong> chooses the angles used to draw a polar curve and always accepts degrees. These are separate settings.</li>
+                    <li>More polar plot options contains the radial cutoff and curve style. Invalid expressions show an error below the expression field.</li>
+                </ul>
+                <p>If the plot does not open, allow popups for this site and try again.</p>
             </div>
         </header>
-        <p>Plot mathematical equations using polar or Cartesian coordinates.</p>
-        <!-- Configuration inputs for generating the plot -->
-        <form id="plotConfigForm">
-            <div class="inputsGroupContainer outerContainer">
-                <div class="inputContainer sideBySide">
-                    <label for="layoutTitle">Title:</label>
-                    <input type="text" id="layoutTitle" name="layoutTitle" value="Plot 1"/>
+
+        <main>
+            <div class="page-intro">
+                <div>
+                    <h2>Create a plot</h2>
+                    <p>Set up your chart, enter an expression, then generate a plot and results table.</p>
                 </div>
-                <div class="inputContainer sideBySide">
-                    <label for="plotName">[optional] Plot Name:</label>
-                    <input type="text" id="plotName" name="plotName" value="" />
-                </div>
-                <div class="inputsGroupContainer  verticallyClose">
-                    <div class="inputContainer sideBySide">
-                        <label>Chart Type:</label>
-                        <input type="radio" id="polarChoice" name="chartType" value="polar" checked />
-                        <label for="polarChoice">Polar</label>
-                        <input type="radio" id="cartesianChoice" name="chartType" value="cartesian" />
-                        <label for="cartesianChoice">Cartesian</label>
-                    </div>
-                </div>
-                <div class="inputsGroupContainer  verticallyClose">
-                    <div id="xValsAreAnglesContainer" class="inputContainer sideBySide" style="display:none;">
-                        <label for="xValsAreAngles">X Values Are Angles (degrees or radians):</label>
-                        <input type="checkbox" id="xValsAreAngles" name="xValsAreAngles" checked/>
-                    </div>
-                    <div id="thetaDisplayModeContainer" class="inputContainer sideBySide">
-                        <label for="thetaDisplayMode">Angle Display:</label>
-                        <select id="thetaDisplayMode" name="thetaDisplayMode">
-                            <option value="degrees">Degrees</option>
-                            <option value="radians" selected>Radians</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="inputsGroupContainer  verticallyClose">
-                    <div class="inputContainer sideBySide">
-                        <label for="xaxisTickCount">X-axis Tick Count:</label>
-                        <select id="xaxisTickCount" name="xaxisTickCount">
-                            <option value="24">24</option>
-                            <option value="12">12</option>
-                            <option value="8" selected>8</option>
-                            <option value="4">4</option>
-                        </select>
-                    </div>
-                    <div class="inputContainer sideBySide">
-                        <label for="xaxisRange">X-axis Range (comma-separated):</label>
-                        <input type="text" id="xaxisRange" name="xaxisRange" value="0,10"/>
-                    </div>
-                </div>
-                <div class="inputsGroupContainer  verticallyClose">
-                    <div class="inputContainer sideBySide">
-                        <label for="yaxisRange">Y-axis Range (comma-separated):</label>
-                        <input type="text" id="yaxisRange" name="yaxisRange" value="-5,5"/>
-                    </div>
-                </div>
-                <div class="inputContainer">
-                    <label class="ontop" for="functionText">Expression or equation:</label>
-                    <textarea id="functionText" name="functionText" placeholder="E.g., sin(x) or 1 = x^2 + y^2" rows="5"></textarea>
-                    <button type="button" popovertarget="functionInputInfo" class="infoButton"></button>
-                    <div id="expressionErrorContainer" class="errorContainer" hidden>
-                        <div class="errortriangle">&#9650;</div>
-                        <div class="errorTextContainer">
-                            <span class="errorIcon">&#9888;</span>
-                            <input id="errorTextInput" type="text" readonly class="errorText" value="" />
+                <span class="step-label">Plot setup</span>
+            </div>
+
+            <form id="plotConfigForm">
+                <section class="form-section" aria-labelledby="plotDetailsHeading">
+                    <h3 id="plotDetailsHeading">1 <span>Plot details</span></h3>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="layoutTitle">Plot title</label>
+                            <input type="text" id="layoutTitle" name="layoutTitle" value="Plot 1"/>
                         </div>
+                        <div class="field">
+                            <label for="plotName">Plot name <span class="optional">(optional)</span></label>
+                            <input type="text" id="plotName" name="plotName" value="" />
+                        </div>
+                        <fieldset class="field chart-type-field">
+                            <legend>Chart type</legend>
+                            <label class="choice" for="polarChoice">
+                                <input type="radio" id="polarChoice" name="chartType" value="polar" checked />
+                                Polar
+                            </label>
+                            <label class="choice" for="cartesianChoice">
+                                <input type="radio" id="cartesianChoice" name="chartType" value="cartesian" />
+                                Cartesian
+                            </label>
+                        </fieldset>
+                    </div>
+                </section>
+
+                <section class="form-section" aria-labelledby="rangeHeading">
+                    <h3 id="rangeHeading">2 <span>Axes and units</span></h3>
+                    <div class="field-grid range-grid">
+                        <div id="thetaDisplayModeContainer" class="field">
+                            <label for="thetaDisplayMode">Angle display</label>
+                            <select id="thetaDisplayMode" name="thetaDisplayMode">
+                                <option value="degrees">Degrees</option>
+                                <option value="radians" selected>Radians</option>
+                            </select>
+                        </div>
+                        <div id="xValsAreAnglesContainer" class="field" style="display:none;">
+                            <label class="choice checkbox-choice" for="xValsAreAngles">
+                                <input type="checkbox" id="xValsAreAngles" name="xValsAreAngles" checked/>
+                                X values are angles
+                            </label>
+                            <p class="field-hint">For Cartesian plots, enter angular x-values in degrees.</p>
+                        </div>
+                        <div class="field">
+                            <label for="xaxisRange">X-axis range <span class="hint-inline">(min, max)</span></label>
+                            <input type="text" id="xaxisRange" name="xaxisRange" value="0,10"/>
+                        </div>
+                        <div class="field">
+                            <label for="yaxisRange">Y-axis range <span class="hint-inline">(min, max)</span></label>
+                            <input type="text" id="yaxisRange" name="yaxisRange" value="-5,5"/>
+                        </div>
+                        <div class="field">
+                            <label for="xaxisTickCount">X-axis tick count</label>
+                            <select id="xaxisTickCount" name="xaxisTickCount">
+                                <option value="24">24</option>
+                                <option value="12">12</option>
+                                <option value="8" selected>8</option>
+                                <option value="4">4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="section-hint">Ranges use comma-separated minimum and maximum values.</p>
+                </section>
+
+                <section class="form-section" aria-labelledby="expressionHeading">
+                    <div class="section-heading-row">
+                        <h3 id="expressionHeading">3 <span>Expression or equation</span></h3>
+                        <button type="button" popovertarget="functionInputInfo" class="infoButton" aria-label="Expression syntax and examples" title="Expression syntax and examples"></button>
+                    </div>
+                    <label class="visually-hidden" for="functionText">Expression or equation</label>
+                    <textarea id="functionText" name="functionText" placeholder="Try sin(3 * theta) for polar or x^2 for Cartesian." rows="4" aria-describedby="expressionHint"></textarea>
+                    <p id="expressionHint" class="section-hint">Use <code>theta</code> for polar plots or <code>x</code> for Cartesian plots. Separate multiple expressions with a blank line. <span class="hint-inline">Explicit multiplication required (for example, <code>2 * x</code>).</span></p>
+                    <div id="expressionErrorContainer" class="errorContainer" role="alert" hidden>
+                        <span class="errorIcon" aria-hidden="true">&#9888;</span>
+                        <input id="errorTextInput" type="text" readonly class="errorText" aria-label="Expression error" value="" />
                     </div>
                     <div id="functionInputInfo" class="popoverContent" popover>
                         <p>In Cartesian mode, an expression without an equals sign is interpreted as y = expression. Enter a complete equation to plot its implicit curve, such as 1 = x^2 + y^2. In Polar mode, enter an expression in theta as before.</p>
@@ -99,45 +138,32 @@
                         <p>Absolute value can be written as <code>abs(expression)</code> or between vertical bars as <code>|expression|</code>. For example, <code>abs(x - 2)</code> and <code>|x - 2|</code> are equivalent. Bars can be nested, as in <code>||x| - 1|</code>.</p>
                         <p>Finite sums use <code>sum(expression, index, lower, upper)</code>. The integer bounds are inclusive. For example, <code>sum(n^2, n, 1, 4)</code> adds 1^2 + 2^2 + 3^2 + 4^2. A single expression is limited to 10,000 total summation terms, including nested sums.</p>
                         <p>For example, this plots a 50-term Fourier approximation of a square wave: <code>4/pi * sum(sin((2*n - 1)*x)/(2*n - 1), n, 1, 50)</code>.</p>
-                        <p>Use explicit multiplication (e.g., 2 * x instead of 2x).</p>
                         <p>Separate multiple expressions or equations with a blank line. Use the x- and y-axis ranges to choose the visible region for implicit curves.</p>
                     </div>
-                </div>
-                <div id="desiredXValuesContainer" class="inputsGroupContainer  verticallyClose">
-                    <label for="desiredXValues">[optional] Specific Values for Results Table:</label>
-                    <input type="text" id="desiredXValues" name="desiredXValues" placeholder="Comma-separated x-values to list in results table." />
-                    <button type="button" popovertarget="desiredXvaluesInputInfo" class="infoButton"></button>
-                    <div id="desiredXvaluesInputInfo" class="popoverContent" popover>
-                        <p>Enter specific x-values (or theta values for polar plots) to evaluate for the results table. Separate values with commas. Values are evaluated independently of the plot samples. For angular Cartesian plots and polar plots, enter angles in degrees; the table shows the selected display units.</p>
-                        <ul>
-                            <li><code>-3, -2, -1, 0, 1, 2, 3</code></li>
-                            <li><code>0, 45, 90, 135, 180</code></li>
-                        </ul>
-                        <p>If you leave this field empty, the table displays all plot sample inputs. Rows are sorted by input value. Undefined function results are shown as undefined.</p>
-                    </div>
-                </div>
-            </div>
-            <details itemid="polarPlotInputs">
-                <summary>Advanced Polar Plot Settings</summary>
-                <div class="inputsGroupContainer outerContainer">
-                    <div class="inputsGroupContainer  verticallyClose">
-                        <div class="inputContainer sideBySide">
-                            <label for="ignoreRvalueBeyond">Ignore r-values larger than:</label>
-                            <input id="ignoreRvalueBeyond" name="ignoreRvalueBeyond" type="number" min="0" value="100" />
+                </section>
+
+                <section class="form-section" aria-labelledby="resultsHeading">
+                    <h3 id="resultsHeading">4 <span>Results table and sampling</span></h3>
+                    <div class="field-grid sampling-grid">
+                        <div id="desiredXValuesContainer" class="field">
+                            <label for="desiredXValues">Specific values for results table <span class="optional">(optional)</span></label>
+                            <input type="text" id="desiredXValues" name="desiredXValues" placeholder="e.g., 0, 45, 90, 180" aria-describedby="desiredXValuesHint" />
+                            <p id="desiredXValuesHint" class="field-hint">Choose which input values appear as rows. Leave blank to use the plot samples. Angular values are entered in degrees.</p>
+                            <button type="button" popovertarget="desiredXvaluesInputInfo" class="text-info-button">More about table values</button>
+                            <div id="desiredXvaluesInputInfo" class="popoverContent" popover>
+                                <p>Enter specific x-values (or theta values for polar plots) to evaluate for the results table. Separate values with commas. Values are evaluated independently of the plot samples. For angular Cartesian plots and polar plots, enter angles in degrees; the table shows the selected display units.</p>
+                                <ul>
+                                    <li><code>-3, -2, -1, 0, 1, 2, 3</code></li>
+                                    <li><code>0, 45, 90, 135, 180</code></li>
+                                </ul>
+                                <p>If you leave this field empty, the table displays all plot sample inputs. Rows are sorted by input value. Undefined function results are shown as undefined.</p>
+                            </div>
                         </div>
-                        <div class="inputContainer sideBySide">
-                            <label for="traceMode">Trace:</label>
-                            <select id="traceMode" name="traceMode">
-                                <option value="lines">lines</option>
-                                <option value="lines+markers">lines &amp; markers</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="inputsGroupContainer verticallyClose">
-                        <div class="inputContainer">
-                            <label for="thetasToUse">[optional] Polar Plot Sample Angles (degrees):</label>
-                            <input type="text" id="thetasToUse" name="thetasToUse" value="">
-                            <button type="button" popovertarget="thetasToUseInputInfo" class="infoButton"></button>
+                        <div id="polarSamplingContainer" class="field">
+                            <label for="thetasToUse">Polar plot sample angles <span class="optional">(optional)</span></label>
+                            <input type="text" id="thetasToUse" name="thetasToUse" placeholder="e.g., 0, 45, 90, 180" aria-describedby="thetasToUseHint" />
+                            <p id="thetasToUseHint" class="field-hint">Choose the angles used to draw the curve. This is separate from results table rows.</p>
+                            <button type="button" popovertarget="thetasToUseInputInfo" class="text-info-button">More about plot sampling</button>
                             <div id="thetasToUseInputInfo" class="popoverContent" popover>
                                 <p>Enter the theta values (in degrees) used to sample the plotted curve. Separate values with commas. This setting controls plot sampling; use Specific Values for Results Table to choose table inputs.</p>
                                 <ul>
@@ -147,18 +173,39 @@
                             </div>
                         </div>
                     </div>
+                </section>
+
+                <details itemid="polarPlotInputs" class="form-section advanced-section">
+                    <summary>More polar plot options</summary>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="ignoreRvalueBeyond">Ignore r-values larger than</label>
+                            <input id="ignoreRvalueBeyond" name="ignoreRvalueBeyond" type="number" min="0" value="100" />
+                        </div>
+                        <div class="field">
+                            <label for="traceMode">Curve style</label>
+                            <select id="traceMode" name="traceMode">
+                                <option value="lines">Lines</option>
+                                <option value="lines+markers">Lines and markers</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+                <details itemid="cartesianPlotInputs" class="form-section advanced-section" style="display:none;">
+                    <summary>More Cartesian plot options</summary>
+                    <p class="section-hint noDetailsAvailable">No additional Cartesian options are available.</p>
+                </details>
+
+                <div class="result-hint">
+                    <span class="result-hint-icon" aria-hidden="true">i</span>
+                    <span><strong>What happens next?</strong> Generate Plot opens the chart and its results table in a new tab. Your inputs stay here so you can adjust and replot.</span>
                 </div>
-            </details>
-            <details itemid="cartesianPlotInputs" style="display:none;">
-                <summary>Advanced Cartesian Plot Settings</summary>
-                <div class="inputsGroupContainer  outerContainer verticallyClose">
-                    <p class="noDetailsAvailable">No advanced settings available.</p>
+                <div class="btnContainer">
+                    <button type="submit" form="plotConfigForm">Generate Plot <span aria-hidden="true">&#8599;</span></button>
+                    <button type="reset" data-action="resetplot" class="secondary-button">Reset</button>
+                    <span class="action-hint">The plot opens in a new tab.</span>
                 </div>
-            </details>
-            <div class="btnContainer">
-                <button type="submit" form="plotConfigForm">Generate Plot</button>
-                <button type="reset" data-action="resetplot">Reset</button>
-            </div>
-        </form>
+            </form>
+        </main>
     </body>
 </html>
