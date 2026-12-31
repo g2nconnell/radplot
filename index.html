@@ -25,14 +25,14 @@
                 <h3>Setup examples</h3>
                 <p>These are the settings to enter, not pictures of the resulting plots.</p>
                 <ul>
-                    <li><strong>Polar θ plot:</strong> Set Chart type to <strong>Polar</strong>; enter <code>1 + cos(2 * theta)</code>; set X-axis range to <code>0, 2</code> (this is the radial <code>r</code> range for polar charts); choose Radians or Degrees for angle labels. Polar samples default to 0–359 degrees.</li>
+                    <li><strong>Polar θ plot:</strong> Set Chart type to <strong>Polar</strong>; enter <code>1 + cos(2 * theta)</code>; set Radius (r) range to <code>0, 2</code>; choose Radians or Degrees for angle labels. Polar samples default to 0–359 degrees.</li>
                     <li><strong>Cartesian x plot:</strong> Set Chart type to <strong>Cartesian</strong>; leave <strong>X values are angles</strong> unchecked; enter <code>x^2</code>; set X-axis range to <code>-5, 5</code> and Y-axis range to <code>0, 25</code>.</li>
                     <li><strong>Cartesian θ plot:</strong> Set Chart type to <strong>Cartesian</strong>; check <strong>X values are angles</strong>; choose Radians for angle labels; enter <code>sin(theta)</code>; set X-axis range to <code>-360, 360</code> (angular ranges are entered in degrees) and Y-axis range to <code>-1, 1</code>.</li>
                 </ul>
 
                 <h3>Ranges, units, and results</h3>
                 <ul>
-                    <li>For Cartesian x plots, X-axis range is numeric x. For Cartesian θ plots, it is an angle range entered in degrees. Y-axis range applies to Cartesian charts.</li>
+                    <li>For Polar plots, Radius (r) range sets the visible radial range. For Cartesian x plots, X-axis range is numeric x; for Cartesian θ plots, it is an angle range entered in degrees. Y-axis range applies only to Cartesian charts.</li>
                     <li>In expressions, <code>theta</code> is evaluated in radians. Angle Display changes the chart's angle labels and the table's angle display, not the expression's input units.</li>
                     <li><strong>Specific values for results table</strong> chooses table rows: enter numeric x-values for ordinary Cartesian plots, or degree values for angular plots. <strong>Polar plot sample angles</strong> chooses the angles used to draw a polar curve and always accepts degrees. These are separate settings.</li>
                     <li>More polar plot options contains the radial cutoff and curve style. Invalid expressions show an error below the expression field.</li>
@@ -94,10 +94,10 @@
                             <p class="field-hint">For Cartesian plots, enter angular x-values in degrees.</p>
                         </div>
                         <div class="field">
-                            <label for="xaxisRange">X-axis range <span class="hint-inline">(min, max)</span></label>
+                            <label for="xaxisRange"><span id="xaxisRangeLabel">Radius (r) range</span> <span class="hint-inline">(min, max)</span></label>
                             <input type="text" id="xaxisRange" name="xaxisRange" value="0,10"/>
                         </div>
-                        <div class="field">
+                        <div id="yaxisRangeContainer" class="field" style="display:none;">
                             <label for="yaxisRange">Y-axis range <span class="hint-inline">(min, max)</span></label>
                             <input type="text" id="yaxisRange" name="yaxisRange" value="-5,5"/>
                         </div>

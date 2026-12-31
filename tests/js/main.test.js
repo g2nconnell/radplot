@@ -33,6 +33,7 @@ function buildDom(overrides = {}) {
         </div>
         <div id="xValsAreAnglesContainer"><input type="checkbox" id="xValsAreAngles" /></div>
         <div id="thetaDisplayModeContainer"></div>
+        <div id="yaxisRangeContainer"><label for="yaxisRange">Y-axis range</label><input id="yaxisRange" name="yaxisRange" value="-5,5" /></div>
         <select id="displayMode"><option value="radians">Radians</option></select>
         <details itemid="polarPlotInputs"></details>
         <details itemid="cartesianPlotInputs"></details>
@@ -42,6 +43,7 @@ function buildDom(overrides = {}) {
             <input name="ignoreRvalueBeyond" value="${formValues.ignoreRvalueBeyond}" />
             <input name="functionText" value="${formValues.functionText}" />
             <input name="thetasToUse" value="${formValues.thetasToUse}" />
+            <label for="xaxisRange"><span id="xaxisRangeLabel">X-axis range</span></label>
             <input id="xaxisRange" name="xaxisRange" value="${formValues.xaxisRange}" />
             <input name="thetaDisplayMode" value="${formValues.thetaDisplayMode}" />
             <input name="traceMode" value="${formValues.traceMode}" />
@@ -223,6 +225,8 @@ describe("main UI handlers", () => {
         expect(document.querySelector("#polarSamplingContainer").style.display).toBe("block");
         expect(document.querySelector('details[itemid="polarPlotInputs"]').style.display).toBe("block");
         expect(document.querySelector('details[itemid="cartesianPlotInputs"]').style.display).toBe("none");
+        expect(document.querySelector("#yaxisRangeContainer").style.display).toBe("none");
+        expect(document.querySelector("#xaxisRangeLabel").textContent).toBe("Radius (r) range");
     });
 
     it("resets Cartesian controls when optional reset elements are absent", () => {
@@ -269,12 +273,22 @@ describe("main UI handlers", () => {
         expect(document.querySelector("#xValsAreAngles").checked).toBe(false);
         expect(document.querySelector("#thetaDisplayModeContainer").style.display).toBe("none");
         expect(document.querySelector("textarea#functionText").value).toBe("old expression");
+        expect(document.querySelector("#yaxisRangeContainer").style.display).toBe("block");
+        expect(document.querySelector("#xaxisRangeLabel").textContent).toBe("X-axis range");
+
+        const angleCheckbox = document.querySelector("#xValsAreAngles");
+        angleCheckbox.checked = true;
+        onXaxisValuesAreAnglesCheckboxChange({});
+        expect(document.querySelector("#xaxisRange").value).toBe("-360,360");
 
         document.querySelector('input[name="chartType"][value="polar"]').checked = true;
         onChartTypeChange({});
         expect(document.querySelector('details[itemid="polarPlotInputs"]').style.display).toBe("block");
         expect(document.querySelector("#xValsAreAngles").checked).toBe(true);
         expect(document.querySelector("textarea#functionText").value).toBe("old expression");
+        expect(document.querySelector("#yaxisRangeContainer").style.display).toBe("none");
+        expect(document.querySelector("#xaxisRangeLabel").textContent).toBe("Radius (r) range");
+        expect(document.querySelector("#xaxisRange").value).toBe("0,10");
     });
 
     it("shows polar sampling only for polar charts", () => {

@@ -26,6 +26,11 @@ export function renderPlotResult(result) {
     } else {
         throw new RangeError(`Unsupported chart type '${result.chartType}'.`);
     }
+
+    const plotContainer = document.querySelector(".plotContainer");
+    if (plotContainer) {
+        plotContainer.dataset.chartType = result.chartType;
+    }
 }
 
 export function initializePlotViewer() {
@@ -44,6 +49,39 @@ export function initializePlotViewer() {
         }
         console.error(error);
     }
+}
+
+export function initializePrintControls() {
+    const printMode = document.querySelector("#printMode");
+    const printButton = document.querySelector("#printButton");
+    if (!printMode || !printButton) {
+        return;
+    }
+
+    printButton.addEventListener("click", () => {
+        document.body.dataset.printMode = printMode.value;
+        window.print();
+    });
+    const resizePlot = () => {
+        if (document.body.dataset.printMode === "table") {
+            return;
+        }
+        const graph = document.querySelector(".plotContainer > div:not([hidden])");
+        if (graph && window.Plotly?.Plots?.resize) {
+            window.Plotly.Plots.resize(graph);
+        }
+    };
+    window.addEventListener("beforeprint", resizePlot);
+    const printMedia = window.matchMedia?.("print");
+    printMedia?.addEventListener("change", event => {
+        if (event.matches) {
+            resizePlot();
+        }
+    });
+    window.addEventListener("afterprint", () => {
+        delete document.body.dataset.printMode;
+        resizePlot();
+    });
 }
 
 function createResultsTable(id, plotData, headings) {

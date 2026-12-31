@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PLOT_DATA_STORAGE_KEY } from "/assets/js/modules/plotDataStorage.js";
-import { initializePlotViewer, renderPlotResult } from "/assets/js/plot-viewer.js";
+import {
+    initializePlotViewer,
+    initializePrintControls,
+    renderPlotResult
+} from "/assets/js/plot-viewer.js";
 
-const plotlyMock = { newPlot: vi.fn() };
+const plotlyMock = {
+    newPlot: vi.fn(),
+    Plots: { resize: vi.fn() }
+};
 
 describe("plot viewer", () => {
     beforeEach(() => {
@@ -45,8 +52,48 @@ describe("plot viewer", () => {
         );
         expect(document.querySelector("#polarPlot").hidden).toBe(false);
         expect(document.querySelector("#cartesianPlot").hidden).toBe(true);
+        expect(document.querySelector(".plotContainer").dataset.chartType).toBe("polar");
         expect(document.querySelectorAll("#rValueTable tbody tr")).toHaveLength(2);
         expect(document.querySelector("#rValueTable tbody tr:first-child").textContent).toBe("0.00000.0001.000");
+    });
+
+    it("prints the selected plot, table, or combined content", () => {
+        document.body.innerHTML = `
+            <div class="plotContainer"><div id="polarPlot"></div></div>
+            <select id="printMode">
+                <option value="both">Plot + table</option>
+                <option value="plot">Plot only</option>
+                <option value="table">Table only</option>
+            </select>
+            <button id="printButton" type="button">Print</button>
+        `;
+        const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
+        initializePrintControls();
+
+        const mode = document.querySelector("#printMode");
+        const button = document.querySelector("#printButton");
+        mode.value = "plot";
+        button.click();
+        expect(document.body.dataset.printMode).toBe("plot");
+
+        window.dispatchEvent(new Event("beforeprint"));
+        expect(plotlyMock.Plots.resize).toHaveBeenCalledWith(document.querySelector("#polarPlot"));
+        window.dispatchEvent(new Event("afterprint"));
+        expect(document.body.dataset.printMode).toBeUndefined();
+        expect(plotlyMock.Plots.resize).toHaveBeenCalledTimes(2);
+
+        mode.value = "table";
+        button.click();
+        expect(document.body.dataset.printMode).toBe("table");
+
+        window.dispatchEvent(new Event("beforeprint"));
+        expect(plotlyMock.Plots.resize).toHaveBeenCalledTimes(2);
+        window.dispatchEvent(new Event("afterprint"));
+        expect(plotlyMock.Plots.resize).toHaveBeenCalledTimes(3);
+        mode.value = "both";
+        button.click();
+        expect(document.body.dataset.printMode).toBe("both");
+        expect(printSpy).toHaveBeenCalledTimes(3);
     });
 
     it("renders a Cartesian chart and its requested table rows", () => {
@@ -71,6 +118,7 @@ describe("plot viewer", () => {
         );
         expect(document.querySelector("#polarPlot").hidden).toBe(true);
         expect(document.querySelector("#cartesianPlot").hidden).toBe(false);
+        expect(document.querySelector(".plotContainer").dataset.chartType).toBe("cartesian");
         expect(document.querySelectorAll("#xyValueTable tbody tr")).toHaveLength(2);
         expect(document.querySelector("#xyValueTable thead").textContent).toBe("theta (radians)f(x)");
         expect(document.querySelector("#xyValueTable tbody tr:first-child").textContent).toBe("0.00001.000");
