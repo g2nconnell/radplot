@@ -4,4 +4,4 @@ coverage-final.json
 node_modules/
 dist/
 coverage/
-docs/
+docs/jsdocs/

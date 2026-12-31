@@ -17,6 +17,10 @@ Finite sums use `sum(expression, index, lower, upper)`, with inclusive integer b
 ### Try It Out!
 [Try Math Plotter](https://g2nconnell.github.io/radplot/)
 
+## Design and development
+
+See [SOFTWARE-DESIGN.md](./docs/SOFTWARE-DESIGN.md) for the application architecture, component responsibilities, expression pipeline, plot-data flow, coordinate conventions, and print behavior.
+
 ## Screenshots
 ### Plot Inputs
 ![Math Plotter version 1.4.0 plot setup screen. The heading says Create a plot, followed by Set up your chart, enter an expression, then generate a plot and results table. The form includes Plot details with Plot title, Plot name optional, and Polar or Cartesian chart type; Axes and units with Angle display, X-axis range, Y-axis range, and X-axis tick count; Expression or equation; and Results table and sampling with fields for specific result-table values and polar plot sample angles. A More polar plot options section appears above the Generate Plot and Reset buttons. A note says the plot opens in a new tab. The light-colored form is centered beneath a dark Math Plotter header, with blue headings and controls.](./assets/images/screenshot-of-plotinputs.gif)
