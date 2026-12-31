@@ -26,11 +26,19 @@ export function getPolarPlotLayout(layoutConfig = {title: "Polar Plot", displayM
             y: -0.2,
             yanchor: "top"
         },
-        margin: {
-            b: 60 + 24 * (layoutConfig.legendItemCount ?? 1)
+        margin: { 
+            l: 0, 
+            r: 0, 
+            t: 84, 
+            b: 60 + 24 * (layoutConfig.legendItemCount ?? 1),
+            pad: 0
         },
         orientation: -90,
         polar: {
+            domain: {
+                x: [0, 1],
+                y: [0, 1]
+            },
             angularaxis: {
                 tickmode: 'array',
                 // Define where the labels should appear (in radians)

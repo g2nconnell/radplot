@@ -51,6 +51,34 @@ html body {
     text-shadow: 2px 2px 0 #000;
 }
 
+.plot-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: -12px 0 16px;
+}
+
+.plot-print-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.plot-print-controls label {
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.plot-print-controls select {
+    min-height: 36px;
+    padding: 6px 9px;
+    border: 1px solid #aebccd;
+    border-radius: 5px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+}
+
 h3.app-subtitle {
     margin: 0;
     font-size: 0.8rem;
@@ -457,7 +485,7 @@ a:hover {
 
 div.valuesTableContainer {
     overflow-x: auto;
-    padding: 20px;
+    padding: 40px 0px;
 }
 
 div.valuesTableContainer table th,
@@ -491,6 +519,17 @@ table caption {
     transform: translate(-10px, 0px);
 }
 
+table#rValueTable {
+    width: 800px;
+    padding: 20px;
+}
+div.js-plotly-plot#polarPlot {
+    max-width: 800px;
+    height: 800px;;
+    width: 100%;
+}
+
+
 @media (max-width: 680px) {
     html body {
         padding: 0 14px 24px;
@@ -522,6 +561,16 @@ table caption {
 
     .field-grid > .field:only-child {
         grid-column: 1 / -1;
+    }
+
+    table#rValueTable {
+        width: 600px;
+        padding: 10px;
+    }
+    div.js-plotly-plot#polarPlot {
+        max-width: 600px;
+        height: 600px;;
+        width: 100%;
     }
 }
 
@@ -558,4 +607,81 @@ table caption {
         width: 100%;
         margin-left: 0;
     }
+
+    table#rValueTable {
+        width: 400px;
+        padding: 5px;
+    }
+    div.js-plotly-plot#polarPlot {
+        max-width: 400px;
+        height: 400px;;
+        width: 100%;
+    }
+}
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    html body {
+        padding: 0;
+        background: #fff;
+        color: #000;
+    }
+
+    .app-header,
+    .plot-toolbar,
+    #plotError {
+        display: none !important;
+    }
+
+    body[data-print-mode="plot"] .valuesTableContainer,
+    body[data-print-mode="table"] .plotContainer {
+        display: none !important;
+    }
+
+    .plotContainer {
+        width: 100%;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    body[data-print-mode="plot"] .plotContainer[data-chart-type="polar"],
+    body[data-print-mode="plot"] .plotContainer[data-chart-type="cartesian"] {
+        display: grid;
+        height: calc(100vh - 24mm);
+        place-items: center;
+    }
+
+    body[data-print-mode="plot"] .plotContainer[data-chart-type="polar"] > div:not([hidden]) {
+        width: min(100%, calc(100vh - 24mm)) !important;
+        height: calc(100vh - 24mm) !important;
+    }
+
+    body[data-print-mode="plot"] .plotContainer[data-chart-type="cartesian"] > div:not([hidden]) {
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    #polarPlot,
+    #cartesianPlot {
+        max-width: 100%;
+    }
+
+    div.valuesTableContainer {
+        overflow: visible;
+        padding: 0;
+    }
+
+    div.valuesTableContainer table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    div.valuesTableContainer table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
 }

@@ -102,7 +102,19 @@ export function resetPlotAndInputs() {
     if (polarSamplingContainer) {
         polarSamplingContainer.style.display = isPolar ? 'block' : 'none';
     }
+    updateAxisRangeControls(isPolar);
     displaySyntaxError({}, true);
+}
+
+function updateAxisRangeControls(isPolar) {
+    const xaxisRangeLabel = document.querySelector("#xaxisRangeLabel");
+    if (xaxisRangeLabel) {
+        xaxisRangeLabel.textContent = isPolar ? "Radius (r) range" : "X-axis range";
+    }
+    const yaxisRangeContainer = document.querySelector("#yaxisRangeContainer");
+    if (yaxisRangeContainer) {
+        yaxisRangeContainer.style.display = isPolar ? 'none' : 'block';
+    }
 }
 
 export function onXaxisValuesAreAnglesCheckboxChange(event) {
@@ -127,6 +139,10 @@ export function onXaxisValuesAreAnglesCheckboxChange(event) {
 
 export function onChartTypeChange(event) {
     const isPolar = document.querySelector('input[name="chartType"]:checked').value === 'polar';
+    const xaxisRangeInput = document.querySelector('input#xaxisRange');
+    if (isPolar && xaxisRangeInput) {
+        xaxisRangeInput.value = "0,10";
+    }
     const detailsToShow = isPolar ? document.querySelector('details[itemid="polarPlotInputs"]') : document.querySelector('details[itemid="cartesianPlotInputs"]');
     const detailsToHide = isPolar ? document.querySelector('details[itemid="cartesianPlotInputs"]') : document.querySelector('details[itemid="polarPlotInputs"]');  
     detailsToShow.style.display = 'block';
@@ -145,6 +161,7 @@ export function onChartTypeChange(event) {
     if (polarSamplingContainer) {
         polarSamplingContainer.style.display = isPolar ? 'block' : 'none';
     }
+    updateAxisRangeControls(isPolar);
 }
 
 export function initializeUI() {
@@ -166,6 +183,9 @@ export function initializeUI() {
     if (xValsAreAnglesCheckbox) {
         xValsAreAnglesCheckbox.addEventListener('change', onXaxisValuesAreAnglesCheckboxChange, false);
     }
+    updateAxisRangeControls(
+        document.querySelector('input[name="chartType"]:checked')?.value === 'polar'
+    );
 }
 
 document.addEventListener("DOMContentLoaded", initializeUI, false);

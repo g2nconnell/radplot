@@ -12,6 +12,17 @@
             <h1 class="app-logo">Math Plotter</h1>
             <a onclick="window.close(); return false;">Back to plot inputs</a>
         </header>
+        <div class="plot-toolbar">
+            <div class="plot-print-controls">
+                <label for="printMode">Print</label>
+                <select id="printMode" name="printMode">
+                    <option value="both">Plot + table</option>
+                    <option value="plot">Plot only</option>
+                    <option value="table">Table only</option>
+                </select>
+                <button id="printButton" type="button">Print</button>
+            </div>
+        </div>
         <p id="plotError" role="alert" hidden></p>
         <div class="plotContainer">
             <div id="polarPlot"></div>
