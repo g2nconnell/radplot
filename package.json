@@ -1,6 +1,6 @@
 {
   "name": "radplot",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Math equation plotter. Plots multiple equations using either polar or Cartesian coordinates.",
   "type": "module",
   "main": "main.js",
@@ -18,7 +18,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "docs": "jsdoc -c jsdoc.json -r -d docs assets"
+    "docs": "jsdoc -c jsdoc.json -r -d docs/jsdocs assets"
   },
   "repository": {
     "type": "git",
